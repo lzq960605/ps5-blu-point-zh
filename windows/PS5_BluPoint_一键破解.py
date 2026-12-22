@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 PS5 Blu-Point · Windows 一键破解工具（简体中文）
 --------------------------------------------------
@@ -14,7 +14,7 @@ import ctypes, json, os, queue, re, subprocess, sys, threading, time
 import tkinter as tk
 from tkinter import ttk, messagebox, scrolledtext
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # ps5-blu-point-zh
+ROOT = (getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) if getattr(sys, "frozen", False) else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # exe: bundled files; script: ps5-blu-point-zh
 EXPLOIT = os.path.join(ROOT, "exploit.py")
 TARGET_IP = "10.77.0.2"
 HOST_IP = "10.77.0.1"
