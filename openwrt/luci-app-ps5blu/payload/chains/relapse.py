@@ -28,7 +28,7 @@ from chains.relapse_stages import RelapseStageMixin
 
 from chains.relapse_offsets import RELAPSE_OFFSETS, RELAPSE_TUNE
 
-def _recv_exact(conn, n, timeout=10):
+def _recv_exact(conn, n, timeout=45):  # zh tune: was 10s, raised for slow kread_batch on FW 13.60
     conn.settimeout(timeout)
     buf = b''
     while len(buf) < n:
@@ -608,7 +608,7 @@ class RelapseOrchestrator(RelapseStageMixin):
             self._send_chain(self.stage_done(f'MEGA SHELLCODE FAIL status={sc_status}'))
             return False
 
-        self._send_chain(self.stage_done(f'JAILBREAK OK kbase=0x{self.kbase:x}', halt=True))
+        self._send_chain(self.stage_done(f'JAILBREAK OK kbase=0x{self.kbase:x}', halt=True))  # reverted to known-good parked-thread ending after exit_thread_clean experiment didn't reach final stage
         # halt=True: repair_net_state + infinite sleep. The DHCPv6 thread stays
         # alive but dormant. "Test Internet Connection" won't work, but the system
         # is otherwise stable. exit_thread_clean crashes on reinit, and
