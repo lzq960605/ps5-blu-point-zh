@@ -12,6 +12,7 @@ DIR=/usr/libexec/ps5blu
 LOG=/tmp/ps5blu.log
 LOCK=/var/run/ps5blu.lock
 FUSED=/var/run/ps5blu.fused
+DONE=/var/run/ps5blu.done
 
 log() { echo "[$(date '+%F %T')] $*" >> $LOG; logger -t ps5blu "$*"; }
 
@@ -27,6 +28,7 @@ while ! ip link show dev "$IFACE" >/dev/null 2>&1; do
 done
 # 熔断标记：连续失败后需手动删除 /var/run/ps5blu.fused 或重启服务才会恢复
 if [ -f "$FUSED" ]; then log "检测到熔断标记 $FUSED，不自动重试"; exit 0; fi
+if [ -f "$DONE" ]; then log "检测到已完成标记 $DONE（已越狱成功），不重复注入；删除该文件或重启服务可再次执行"; exit 0; fi
 
 ip addr show dev "$IFACE" | grep -q " $IP/" || ip addr add "$IP/24" dev "$IFACE" 2>/dev/null
 [ -f "$LOG" ] && [ "$(wc -c < $LOG)" -gt 1048576 ] && mv "$LOG" "$LOG.1"
@@ -39,8 +41,9 @@ while :; do
 	rc=$?
 	log "固件 $FW 结束 rc=$rc"
 	if [ $rc -eq 0 ]; then
-		log "越狱流程返回成功，冷却 ${COOLDOWN}s 后继续监听"
-		fails=0; sleep $COOLDOWN; continue
+		touch "$DONE"
+		log "越狱流程返回成功 rc=0，已写入完成标记 $DONE；守护进程退出，不再重复注入（重启服务或删除该标记可再次执行）"
+		exit 0
 	fi
 	fails=$((fails+1))
 	if [ $fails -ge $MAXFAIL ]; then
