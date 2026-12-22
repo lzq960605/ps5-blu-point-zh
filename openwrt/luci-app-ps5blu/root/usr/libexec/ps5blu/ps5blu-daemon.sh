@@ -6,6 +6,7 @@ FW="${PS5BLU_FW:-13.60}"
 TARGET="${PS5BLU_TARGET:-10.77.0.2}"
 IP="${PS5BLU_IP:-10.77.0.1}"
 PAYLOAD="${PS5BLU_PAYLOAD:-relapse}"
+AUTOLOAD="${PS5BLU_AUTOLOAD:-/usr/libexec/ps5blu/payloads/pldmgr_v0.5.2.elf}"
 COOLDOWN=300
 MAXFAIL=2
 DIR=/usr/libexec/ps5blu
@@ -37,12 +38,21 @@ log "PS5 Blu-Point 启动(安全模式)：iface=$IFACE fw=$FW target=$TARGET pay
 fails=0
 while :; do
 	log "尝试固件 $FW（连续失败 $fails/$MAXFAIL）…"
+	_start=$(wc -l < $LOG)
 	python3 -u "$DIR/exploit.py" --iface "$IFACE" --target-ip "$TARGET" --firmware "$FW" --payload "$PAYLOAD" --ra-interval 5 -v >> $LOG 2>&1
 	rc=$?
 	log "固件 $FW 结束 rc=$rc"
-	if [ $rc -eq 0 ]; then
+	if tail -n +$((_start+1)) "$LOG" | grep -q "RELAPSE: DONE"; then
+		log "越狱成功（日志出现 RELAPSE: DONE）"
+		if [ -f "$AUTOLOAD" ]; then
+			log "自动加载：推送 $AUTOLOAD → ${TARGET}:9021"
+			python3 -u "$DIR/ps5blu-push.py" "$TARGET" 9021 "$AUTOLOAD" 5 >> $LOG 2>&1
+			if tail -n 3 "$LOG" | grep -q "PUSH_OK"; then log "自动加载：payload 已送达 elfldr 9021（pldmgr 将按已保存的自动加载列表加载插件）"; else log "自动加载：推送失败（见上方 PUSH_RETRY），elfldr 仍可能在 9021 待命"; fi
+		else
+			log "自动加载：未找到 $AUTOLOAD，跳过推送"
+		fi
 		touch "$DONE"
-		log "越狱流程返回成功 rc=0，已写入完成标记 $DONE；守护进程退出，不再重复注入（重启服务或删除该标记可再次执行）"
+		log "已写入完成标记 $DONE；守护进程退出，不再重复注入"
 		exit 0
 	fi
 	fails=$((fails+1))
