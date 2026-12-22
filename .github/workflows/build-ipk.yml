@@ -2,7 +2,7 @@ name: build-ipk
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, zh-cn ]
   workflow_dispatch:
 
 jobs:
