@@ -78,15 +78,23 @@ PYEOF
 		}
 		off=0
 		deadports=0
+		seen_reboot=0
 		while [ -f "$DONE" ]; do
 			if ping -c 1 -W 1 "$TARGET" >/dev/null 2>&1; then
 				off=0
-				if port_alive; then deadports=0; else deadports=$((deadports+1)); fi
-				[ $deadports -ge 5 ] && { log "检测到 PS5 在线但越狱端口全关约10秒，判定已重启未越狱"; break; }
+				# 休眠安全：只有先观察到 PS5 真实掉线（连续离线≥3次约6秒）后重新上线，端口探测才生效；
+				# 单纯在线但端口全关（进入休眠/网络待机，ping 仍通）不重新武装，避免攻击休眠机
+				if [ "$seen_reboot" = "1" ]; then
+					if port_alive; then deadports=0; else deadports=$((deadports+1)); fi
+					[ $deadports -ge 5 ] && { log "检测到 PS5 掉线重连后越狱端口全关约10秒，判定已重启未越狱"; break; }
+				else
+					deadports=0
+				fi
 			else
 				off=$((off+1))
+				[ $off -ge 3 ] && seen_reboot=1
 			fi
-			[ $off -ge 15 ] && break  # 连续离线约30秒也算重启（休眠短暂掉线不会触发端口判定：休眠时 9021 仍在）
+			[ $off -ge 15 ] && break  # 连续离线约30秒也算重启
 			sleep 2
 		done
 		rm -f "$DONE" "$PUSHFAIL"

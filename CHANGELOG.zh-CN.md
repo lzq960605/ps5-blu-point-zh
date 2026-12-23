@@ -1,5 +1,12 @@
 # 更新日志（简体中文分支）
 
+## v1.2.8 — 休眠安全：端口探测重武装需先检测到 PS5 真实掉线
+
+- 修复 v1.2.5–v1.2.7 daemon 端口探测对休眠的误判：PS5 进入休眠/网络待机时 ping 仍通、但 9021/8084/9020 关闭，旧逻辑约 10 秒后误判「已重启未越狱」，清 done 并向休眠机发 RA，两轮无 Solicit 后熔断（12-23 18:54–19:06 实测日志）。
+- 新逻辑：只有**先观察到 PS5 真实掉线（连续离线 ≥3 次约 6 秒）后重新上线**，端口探测才生效（上线后 9021/8084/9020 连续 5 次全关约10秒 → 重新武装）；单纯在线但端口全关（休眠）不重新武装；连续离线 ≥30 秒仍直接判定重启。日志新增「检测到 PS5 掉线重连后越狱端口全关约10秒，判定已重启未越狱」。
+- 继承 v1.2.7：内置更新阻断 15 域名（含 ps5.update.playstation.net 通配）、UCI `block_updates` 默认1、LuCI 开关、prerm 清理；v1.2.6 来源过滤、防升级杀 daemon（/var/run 副本 + conffiles + postinst）、python3-codecs；v1.2.4 提速与 `PUSH_BAD_ELF`/原始 pldmgr/RSTRIP:=true。
+- 附件：luci-app-ps5blu_1.2.8-r1_all.ipk、PS5_BluPoint_v1.2.8_win_x64.exe、00_all_in_one.png v1.2.8。
+
 ## v1.2.7 — 插件内置更新检查阻断（15 域名 · 补上 ps5.update.playstation.net 通配）
 
 - **新增内置更新阻断脚本** `/usr/libexec/ps5blu/ps5blu-updateblock.sh`：通过 dnsmasq `address=/domain/#` 把 15 个索尼更新域名解析为 NULL（0.0.0.0 / ::），不影响登录/桌面 UI。
