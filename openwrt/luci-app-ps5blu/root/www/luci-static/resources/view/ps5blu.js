@@ -39,6 +39,7 @@ return view.extend({
 		o.default = '13.60';
 
 		o = s.option(form.Flag, 'auto_fallback', '失败时自动回退相邻版本', '自动依次尝试其他固件（没有指纹探测，按版本顺序试配）。');
+	o = s.option(form.Flag, 'block_updates', '阻断 PS5 系统/游戏更新检查（DNS 黑洞）', '默认开启：通过 dnsmasq 把索尼更新服务器域名（ps5.update.playstation.net、gst/gs2/gs CDN、update.playstation.net 等 15 项）解析为 NULL（0.0.0.0/::），防止系统更新提示和游戏更新。需要 PS5 的 DNS 指向本路由器；开启期间会同时影响商店/游戏下载。不支持 PS5 14.42+。关闭后保存并重启服务生效。');
 		o.default = '1'; o.rmempty = false;
 
 		o = s.option(form.Value, 'target_ip', 'PS5 目标 IP', 'PS5 手动设置的 IPv4 地址。');

@@ -37,12 +37,19 @@ fi
 exit 0
 endef
 
+define Package/luci-app-ps5blu/prerm
+#!/bin/sh
+[ -n "$${IPKG_INSTROOT}" ] && exit 0
+[ -x /usr/libexec/ps5blu/ps5blu-updateblock.sh ] && /usr/libexec/ps5blu/ps5blu-updateblock.sh remove >/dev/null 2>&1
+exit 0
+endef
+
 define Build/Compile
 endef
 define Package/luci-app-ps5blu/install
 	$(CP) ./root/* $(1)/
 	$(INSTALL_DIR) $(1)/usr/libexec/ps5blu
 	$(CP) ./payload/. $(1)/usr/libexec/ps5blu/
-	chmod +x $(1)/etc/init.d/ps5blu $(1)/usr/libexec/ps5blu/ps5blu-daemon.sh $(1)/usr/libexec/ps5blu/ps5blu-run.sh
+	chmod +x $(1)/etc/init.d/ps5blu $(1)/usr/libexec/ps5blu/ps5blu-daemon.sh $(1)/usr/libexec/ps5blu/ps5blu-run.sh $(1)/usr/libexec/ps5blu/ps5blu-updateblock.sh
 endef
 $(eval $(call BuildPackage,luci-app-ps5blu))
