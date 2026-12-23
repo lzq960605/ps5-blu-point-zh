@@ -1,9 +1,11 @@
 include $(TOPDIR)/rules.mk
 PKG_NAME:=luci-app-ps5blu
-PKG_VERSION:=1.2.2
+PKG_VERSION:=1.2.3
 PKG_RELEASE:=1
 PKG_LICENSE:=MIT
 PKG_MAINTAINER:=lzq960605
+# 禁止 OpenWrt 的 RSTRIP 处理打包进去的 PS5 ELF（pldmgr 被 strip 后 elfldr 加载会崩溃/BrokenPipe）
+RSTRIP:=
 include $(INCLUDE_DIR)/package.mk
 define Package/luci-app-ps5blu
   SECTION:=luci

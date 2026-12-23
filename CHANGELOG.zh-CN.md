@@ -1,5 +1,19 @@
 # 更新日志（简体中文分支）
 
+## v1.2.3 — 同步上游 `91ab2ca` + 低风险提速（RA 1s / poll 0.1s）
+
+### 上游同步（4b69503 → 91ab2ca）
+- `e52c85b` Add 4.03-6.50 relapse support and refactor TCP pivot for all firmwares
+- `a6909e8` Fix proc_aio_info: 4.xx-5.xx use 0xC00, not 0xC28
+- `247fce8` / `d67ef86` 固件表更新（pre-4.03 漏洞确认，14.10–14.23 范围修正）
+- `f3b4f95` 完整固件覆盖 57 个版本（2.00–14.00）；`7b6e053` 新增 3.21 KERNEL offsets（56/56 full jailbreak）；`91ab2ca` credits
+- 仍包含 13.60 实机验证过的 ShellCore 恢复等修复
+
+### 本分支
+- 提速（低风险）：daemon `--ra-interval` 5→1 秒（更快催 PS5 发下一次 Solicist）；`poc.py wait_msg` 轮询切片 1.0→0.1 秒（更快响应报文）；_recv_exact 45s 保留不动。
+- 插件健壮性（在 v1.2.2 之后热更并纳入仓库）：daemon 成功后常驻、通过 ping 检测 PS5 离线/重启后自动重新武装（下一次开机无需再手动重启服务）；退出保留 10.77.0.1/24；推送重试 25 次×2 秒；init restart 清 fused/done/pushfail/log 并清残留 lock；LuCI「启动服务」也走 restart。
+- 更新防护：移除过宽的 raw reject；改用 dnsmasq 对索尼更新 CDN 域名做 NULL 黑洞（gs2.ww/gs2/gst.prod.dl.playstation.net、update*.playstation.net），不影响登录/桌面 UI，仅阻断系统/游戏更新解析。
+
 ## v1.2.2 — 同步上游 `4b69503`（GOT 项修正 + ShellCore 段恢复）
 
 ### 上游同步

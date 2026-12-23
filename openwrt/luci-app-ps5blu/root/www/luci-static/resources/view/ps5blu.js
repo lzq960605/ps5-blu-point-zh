@@ -59,7 +59,7 @@ return view.extend({
 			return E('div', {}, [
 				E('button', { 'class': 'btn cbi-button-apply', 'style': 'margin-right:8px', 'click': function() { return fs.exec('/etc/init.d/ps5blu', ['restart']).then(function(r){ ui.addNotification(null, E('p', '已重启 PS5 Blu-Point 服务'), 'info'); }); } }, '重启服务'),
 				E('button', { 'class': 'btn cbi-button-action', 'style': 'margin-right:8px', 'click': function() { return fs.exec('/etc/init.d/ps5blu', ['stop']).then(function(r){ ui.addNotification(null, E('p', '已停止服务'), 'info'); }); } }, '停止服务'),
-				E('button', { 'class': 'btn', 'style': 'margin-right:8px', 'click': function() { return fs.exec('/etc/init.d/ps5blu', ['start']).then(function(r){ ui.addNotification(null, E('p', '已启动服务'), 'info'); }); } }, '启动服务'),
+				E('button', { 'class': 'btn', 'style': 'margin-right:8px', 'click': function() { return fs.exec('/etc/init.d/ps5blu', ['restart']).then(function(r){ ui.addNotification(null, E('p', '已启动服务'), 'info'); }); } }, '启动服务'),
 				E('button', { 'class': 'btn', 'click': function() { window.open('/cgi-bin/luci/admin/status/logs', '_blank'); } }, '打开系统日志（搜 ps5blu）')
 			]);
 		};

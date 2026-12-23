@@ -26,6 +26,182 @@ def _relapse(oid_a, oid_b, oid_c, walk_counter, node_mutex, rodata_probe):
     }
 
 RELAPSE_OFFSETS = {
+    '2.00': _relapse(
+        oid_a={'kind': 0x034BE3EC, 'kindByte3': 0x034BE3EF, 'arg1': 0x034BE3F0,
+               'arg1Byte1': 0x034BE3F1, 'arg1Value': 0x034BE3C8, 'deadSink': 0x034BE3F8},
+        oid_b={'kind': 0x034BE2C4, 'kindByte3': 0x034BE2C7, 'arg1': 0x034BE2C8,
+               'arg1Value': 0x034BE1E0, 'visible': 0x034BE308},
+        oid_c={'kind': 0x034BE44C, 'arg1': 0x034BE450, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
+        walk_counter=0x081E2A68, node_mutex=0x01C16A88, rodata_probe=0x01F5E51A,
+    ),
+    '2.20': _relapse(
+        oid_a={'kind': 0x034BE4EC, 'kindByte3': 0x034BE4EF, 'arg1': 0x034BE4F0,
+               'arg1Byte1': 0x034BE4F1, 'arg1Value': 0x034BE4C8, 'deadSink': 0x034BE4F8},
+        oid_b={'kind': 0x034BE3C4, 'kindByte3': 0x034BE3C7, 'arg1': 0x034BE3C8,
+               'arg1Value': 0x034BE2E0, 'visible': 0x034BE400},
+        oid_c={'kind': 0x034BE54C, 'arg1': 0x034BE550, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
+        walk_counter=0x081E2A68, node_mutex=0x01C16AE8, rodata_probe=0x01F5DF93,
+    ),
+    '2.25': _relapse(
+        oid_a={'kind': 0x034BE4EC, 'kindByte3': 0x034BE4EF, 'arg1': 0x034BE4F0,
+               'arg1Byte1': 0x034BE4F1, 'arg1Value': 0x034BE4C8, 'deadSink': 0x034BE4F8},
+        oid_b={'kind': 0x034BE3C4, 'kindByte3': 0x034BE3C7, 'arg1': 0x034BE3C8,
+               'arg1Value': 0x034BE2E0, 'visible': 0x034BE400},
+        oid_c={'kind': 0x034BE54C, 'arg1': 0x034BE550, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
+        walk_counter=0x081E2A68, node_mutex=0x01C16AE8, rodata_probe=0x01F5E9E8,
+    ),
+    '2.26': _relapse(
+        oid_a={'kind': 0x034BE4EC, 'kindByte3': 0x034BE4EF, 'arg1': 0x034BE4F0,
+               'arg1Byte1': 0x034BE4F1, 'arg1Value': 0x034BE4C8, 'deadSink': 0x034BE4F8},
+        oid_b={'kind': 0x034BE3C4, 'kindByte3': 0x034BE3C7, 'arg1': 0x034BE3C8,
+               'arg1Value': 0x034BE2E0, 'visible': 0x034BE400},
+        oid_c={'kind': 0x034BE54C, 'arg1': 0x034BE550, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
+        walk_counter=0x081E2A68, node_mutex=0x01C16AE8, rodata_probe=0x01F5E308,
+    ),
+    '2.30': _relapse(
+        oid_a={'kind': 0x034BE66C, 'kindByte3': 0x034BE66F, 'arg1': 0x034BE670,
+               'arg1Byte1': 0x034BE671, 'arg1Value': 0x034BE648, 'deadSink': 0x034BE678},
+        oid_b={'kind': 0x034BE544, 'kindByte3': 0x034BE547, 'arg1': 0x034BE548,
+               'arg1Value': 0x034BE460, 'visible': 0x034BE580},
+        oid_c={'kind': 0x034BE6CC, 'arg1': 0x034BE6D0, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
+        walk_counter=0x081E2A68, node_mutex=0x01C16AE8, rodata_probe=0x01F5EF43,
+    ),
+    '2.50': _relapse(
+        oid_a={'kind': 0x034BE6AC, 'kindByte3': 0x034BE6AF, 'arg1': 0x034BE6B0,
+               'arg1Byte1': 0x034BE6B1, 'arg1Value': 0x034BE688, 'deadSink': 0x034BE6B8},
+        oid_b={'kind': 0x034BE584, 'kindByte3': 0x034BE587, 'arg1': 0x034BE588,
+               'arg1Value': 0x034BE4A0, 'visible': 0x034BE5C0},
+        oid_c={'kind': 0x034BE70C, 'arg1': 0x034BE710, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
+        walk_counter=0x081E2A68, node_mutex=0x01C16AE8, rodata_probe=0x01F5E5A1,
+    ),
+    '3.00': _relapse(
+        oid_a={'kind': 0x0256D72C, 'kindByte3': 0x0256D72F, 'arg1': 0x0256D730,
+               'arg1Byte1': 0x0256D731, 'arg1Value': 0x0256D708, 'deadSink': 0x0256D738},
+        oid_b={'kind': 0x0256D604, 'kindByte3': 0x0256D607, 'arg1': 0x0256D608,
+               'arg1Value': 0x0256D520, 'visible': 0x0256D640},
+        oid_c={'kind': 0x0256D78C, 'arg1': 0x0256D790, 'arg1Value': 0x072B922C, 'mib': [9, 8]},
+        walk_counter=0x072B9228, node_mutex=0x00C70C20, rodata_probe=0x00FB90EF,
+    ),
+    '3.10': _relapse(
+        oid_a={'kind': 0x0256D72C, 'kindByte3': 0x0256D72F, 'arg1': 0x0256D730,
+               'arg1Byte1': 0x0256D731, 'arg1Value': 0x0256D708, 'deadSink': 0x0256D738},
+        oid_b={'kind': 0x0256D604, 'kindByte3': 0x0256D607, 'arg1': 0x0256D608,
+               'arg1Value': 0x0256D520, 'visible': 0x0256D640},
+        oid_c={'kind': 0x0256D78C, 'arg1': 0x0256D790, 'arg1Value': 0x072B922C, 'mib': [9, 8]},
+        walk_counter=0x072B9228, node_mutex=0x00C70C20, rodata_probe=0x00FB889F,
+    ),
+    '3.20': _relapse(
+        oid_a={'kind': 0x0256D72C, 'kindByte3': 0x0256D72F, 'arg1': 0x0256D730,
+               'arg1Byte1': 0x0256D731, 'arg1Value': 0x0256D708, 'deadSink': 0x0256D738},
+        oid_b={'kind': 0x0256D604, 'kindByte3': 0x0256D607, 'arg1': 0x0256D608,
+               'arg1Value': 0x0256D520, 'visible': 0x0256D640},
+        oid_c={'kind': 0x0256D78C, 'arg1': 0x0256D790, 'arg1Value': 0x072B922C, 'mib': [9, 8]},
+        walk_counter=0x072B9228, node_mutex=0x00C70C20, rodata_probe=0x00FB8C4C,
+    ),
+    '3.21': _relapse(
+        oid_a={'kind': 0x0256D72C, 'kindByte3': 0x0256D72F, 'arg1': 0x0256D730,
+               'arg1Byte1': 0x0256D731, 'arg1Value': 0x0256D708, 'deadSink': 0x0256D738},
+        oid_b={'kind': 0x0256D604, 'kindByte3': 0x0256D607, 'arg1': 0x0256D608,
+               'arg1Value': 0x0256D520, 'visible': 0x0256D640},
+        oid_c={'kind': 0x0256D78C, 'arg1': 0x0256D790, 'arg1Value': 0x072B922C, 'mib': [9, 8]},
+        walk_counter=0x072B9228, node_mutex=0x00C70C20, rodata_probe=0x00FB8A70,
+    ),
+    '4.00': _relapse(
+        oid_a={'kind': 0x0260FD6C, 'kindByte3': 0x0260FD6F, 'arg1': 0x0260FD70,
+               'arg1Byte1': 0x0260FD71, 'arg1Value': 0x0260FD48, 'deadSink': 0x0260FD78},
+        oid_b={'kind': 0x0260FC44, 'kindByte3': 0x0260FC47, 'arg1': 0x0260FC48,
+               'arg1Value': 0x0260FB60, 'visible': 0x0260FC80},
+        oid_c={'kind': 0x0260FDCC, 'arg1': 0x0260FDD0, 'arg1Value': 0x0722426C, 'mib': [9, 8]},
+        walk_counter=0x07224268, node_mutex=0x0190F758, rodata_probe=0x00FF0D84,
+    ),
+    '4.02': _relapse(
+        oid_a={'kind': 0x0260FD6C, 'kindByte3': 0x0260FD6F, 'arg1': 0x0260FD70,
+               'arg1Byte1': 0x0260FD71, 'arg1Value': 0x0260FD48, 'deadSink': 0x0260FD78},
+        oid_b={'kind': 0x0260FC44, 'kindByte3': 0x0260FC47, 'arg1': 0x0260FC48,
+               'arg1Value': 0x0260FB60, 'visible': 0x0260FC80},
+        oid_c={'kind': 0x0260FDCC, 'arg1': 0x0260FDD0, 'arg1Value': 0x0722426C, 'mib': [9, 8]},
+        walk_counter=0x07224268, node_mutex=0x0190F758, rodata_probe=0x00FF15CB,
+    ),
+    '4.03': _relapse(
+        oid_a={'kind': 0x0260FD6C, 'kindByte3': 0x0260FD6F, 'arg1': 0x0260FD70,
+               'arg1Byte1': 0x0260FD71, 'arg1Value': 0x0260FD48, 'deadSink': 0x0260FD78},
+        oid_b={'kind': 0x0260FC44, 'kindByte3': 0x0260FC47, 'arg1': 0x0260FC48,
+               'arg1Value': 0x0260FB60, 'visible': 0x0260FC80},
+        oid_c={'kind': 0x0260FDCC, 'arg1': 0x0260FDD0, 'arg1Value': 0x0722426C, 'mib': [9, 8]},
+        walk_counter=0x07224268, node_mutex=0x0190F758, rodata_probe=0x00FF1398,
+    ),
+    '4.50': _relapse(
+        oid_a={'kind': 0x0260FD6C, 'kindByte3': 0x0260FD6F, 'arg1': 0x0260FD70,
+               'arg1Byte1': 0x0260FD71, 'arg1Value': 0x0260FD48, 'deadSink': 0x0260FD78},
+        oid_b={'kind': 0x0260FC44, 'kindByte3': 0x0260FC47, 'arg1': 0x0260FC48,
+               'arg1Value': 0x0260FB60, 'visible': 0x0260FC80},
+        oid_c={'kind': 0x0260FDCC, 'arg1': 0x0260FDD0, 'arg1Value': 0x0722426C, 'mib': [9, 8]},
+        walk_counter=0x07224268, node_mutex=0x0190F758, rodata_probe=0x00FF0D52,
+    ),
+    '4.51': _relapse(
+        oid_a={'kind': 0x0260FD6C, 'kindByte3': 0x0260FD6F, 'arg1': 0x0260FD70,
+               'arg1Byte1': 0x0260FD71, 'arg1Value': 0x0260FD48, 'deadSink': 0x0260FD78},
+        oid_b={'kind': 0x0260FC44, 'kindByte3': 0x0260FC47, 'arg1': 0x0260FC48,
+               'arg1Value': 0x0260FB60, 'visible': 0x0260FC80},
+        oid_c={'kind': 0x0260FDCC, 'arg1': 0x0260FDD0, 'arg1Value': 0x0722426C, 'mib': [9, 8]},
+        walk_counter=0x07224268, node_mutex=0x0190F758, rodata_probe=0x00FF119E,
+    ),
+    '5.00': _relapse(
+        oid_a={'kind': 0x0273C6FC, 'kindByte3': 0x0273C6FF, 'arg1': 0x0273C700,
+               'arg1Byte1': 0x0273C701, 'arg1Value': 0x0273C6D8, 'deadSink': 0x0273C708},
+        oid_b={'kind': 0x0273C5D4, 'kindByte3': 0x0273C5D7, 'arg1': 0x0273C5D8,
+               'arg1Value': 0x0273C4F0, 'visible': 0x0273C610},
+        oid_c={'kind': 0x0273C75C, 'arg1': 0x0273C760, 'arg1Value': 0x073A43AC, 'mib': [9, 8]},
+        walk_counter=0x073A43A8, node_mutex=0x01A3EFB8, rodata_probe=0x01074B80,
+    ),
+    '5.02': _relapse(
+        oid_a={'kind': 0x0273C6FC, 'kindByte3': 0x0273C6FF, 'arg1': 0x0273C700,
+               'arg1Byte1': 0x0273C701, 'arg1Value': 0x0273C6D8, 'deadSink': 0x0273C708},
+        oid_b={'kind': 0x0273C5D4, 'kindByte3': 0x0273C5D7, 'arg1': 0x0273C5D8,
+               'arg1Value': 0x0273C4F0, 'visible': 0x0273C610},
+        oid_c={'kind': 0x0273C75C, 'arg1': 0x0273C760, 'arg1Value': 0x073A43AC, 'mib': [9, 8]},
+        walk_counter=0x073A43A8, node_mutex=0x01A3EFB8, rodata_probe=0x01074AC6,
+    ),
+    '5.10': _relapse(
+        oid_a={'kind': 0x0273C6FC, 'kindByte3': 0x0273C6FF, 'arg1': 0x0273C700,
+               'arg1Byte1': 0x0273C701, 'arg1Value': 0x0273C6D8, 'deadSink': 0x0273C708},
+        oid_b={'kind': 0x0273C5D4, 'kindByte3': 0x0273C5D7, 'arg1': 0x0273C5D8,
+               'arg1Value': 0x0273C4F0, 'visible': 0x0273C610},
+        oid_c={'kind': 0x0273C75C, 'arg1': 0x0273C760, 'arg1Value': 0x073A43AC, 'mib': [9, 8]},
+        walk_counter=0x073A43A8, node_mutex=0x01A3EFB8, rodata_probe=0x01074396,
+    ),
+    '5.50': _relapse(
+        oid_a={'kind': 0x0273C83C, 'kindByte3': 0x0273C83F, 'arg1': 0x0273C840,
+               'arg1Byte1': 0x0273C841, 'arg1Value': 0x0273C818, 'deadSink': 0x0273C848},
+        oid_b={'kind': 0x0273C714, 'kindByte3': 0x0273C717, 'arg1': 0x0273C718,
+               'arg1Value': 0x0273C630, 'visible': 0x0273C750},
+        oid_c={'kind': 0x0273C89C, 'arg1': 0x0273C8A0, 'arg1Value': 0x073A43AC, 'mib': [9, 8]},
+        walk_counter=0x073A43A8, node_mutex=0x01A3EFB8, rodata_probe=0x01075165,
+    ),
+    '6.00': _relapse(
+        oid_a={'kind': 0x0277E4DC, 'kindByte3': 0x0277E4DF, 'arg1': 0x0277E4E0,
+               'arg1Byte1': 0x0277E4E1, 'arg1Value': 0x0277E4B8, 'deadSink': 0x0277E4E8},
+        oid_b={'kind': 0x0277E3B4, 'kindByte3': 0x0277E3B7, 'arg1': 0x0277E3B8,
+               'arg1Value': 0x0277E2D0, 'visible': 0x0277E3F0},
+        oid_c={'kind': 0x0277E53C, 'arg1': 0x0277E540, 'arg1Value': 0x07310D8C, 'mib': [9, 8]},
+        walk_counter=0x07310D88, node_mutex=0x00CF7290, rodata_probe=0x0109ABC9,
+    ),
+    '6.02': _relapse(
+        oid_a={'kind': 0x0277E4DC, 'kindByte3': 0x0277E4DF, 'arg1': 0x0277E4E0,
+               'arg1Byte1': 0x0277E4E1, 'arg1Value': 0x0277E4B8, 'deadSink': 0x0277E4E8},
+        oid_b={'kind': 0x0277E3B4, 'kindByte3': 0x0277E3B7, 'arg1': 0x0277E3B8,
+               'arg1Value': 0x0277E2D0, 'visible': 0x0277E3F0},
+        oid_c={'kind': 0x0277E53C, 'arg1': 0x0277E540, 'arg1Value': 0x07310D8C, 'mib': [9, 8]},
+        walk_counter=0x07310D88, node_mutex=0x00CF7290, rodata_probe=0x0109B728,
+    ),
+    '6.50': _relapse(
+        oid_a={'kind': 0x0277E4DC, 'kindByte3': 0x0277E4DF, 'arg1': 0x0277E4E0,
+               'arg1Byte1': 0x0277E4E1, 'arg1Value': 0x0277E4B8, 'deadSink': 0x0277E4E8},
+        oid_b={'kind': 0x0277E3B4, 'kindByte3': 0x0277E3B7, 'arg1': 0x0277E3B8,
+               'arg1Value': 0x0277E2D0, 'visible': 0x0277E3F0},
+        oid_c={'kind': 0x0277E53C, 'arg1': 0x0277E540, 'arg1Value': 0x07310D8C, 'mib': [9, 8]},
+        walk_counter=0x07310D88, node_mutex=0x00CF7290, rodata_probe=0x0109B055,
+    ),
     '7.00': _relapse(
         oid_a={'kind': 0x027706DC, 'kindByte3': 0x027706DF, 'arg1': 0x027706E0,
                'arg1Byte1': 0x027706E1, 'arg1Value': 0x027706B8, 'deadSink': 0x027706E8},
@@ -302,7 +478,11 @@ RELAPSE_OFFSETS = {
 
 for _fw, _off in RELAPSE_OFFSETS.items():
     _maj = int(_fw.split('.')[0])
-    if _maj < 10:
+    if _maj < 6:
+        _off['proc_aio_info'] = 0x0C00
+    elif _maj < 7:
+        _off['proc_aio_info'] = 0x0C28
+    elif _maj < 10:
         _off['proc_aio_info'] = 0x0C38
     elif _maj < 12:
         _off['proc_aio_info'] = 0x0C40

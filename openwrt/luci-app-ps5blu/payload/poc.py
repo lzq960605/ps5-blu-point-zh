@@ -416,7 +416,7 @@ def wait_msg(sock, types, timeout=30, ra_interval=0):
 
         rem = deadline - time.time()
         if IS_WINDOWS:
-            sock.settimeout(min(rem, 1.0))
+            sock.settimeout(min(rem, 0.1))  # zh tune: faster poll reaction (was 1.0s)
             try:
                 data, addr = sock.recvfrom(4096)
             except socket.timeout:

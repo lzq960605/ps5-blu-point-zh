@@ -14,12 +14,14 @@ LOG=/tmp/ps5blu.log
 LOCK=/var/run/ps5blu.lock
 FUSED=/var/run/ps5blu.fused
 DONE=/var/run/ps5blu.done
+PUSHFAIL=/var/run/ps5blu.pushfail
 
 log() { echo "[$(date '+%F %T')] $*" >> $LOG; logger -t ps5blu "$*"; }
 
 # 单实例锁
 if ! mkdir "$LOCK" 2>/dev/null; then log "已有实例在运行，退出"; exit 0; fi
-cleanup() { ip addr del "$IP/24" dev "$IFACE" 2>/dev/null; rmdir "$LOCK" 2>/dev/null; }
+# 退出时只释放锁；10.77.0.1/24 保留，方便事后连 PS5:9021/8888 或手动补推（手动停止服务时由 init 的 stop_service 移除）
+cleanup() { rmdir "$LOCK" 2>/dev/null; }
 trap cleanup EXIT INT TERM
 
 # 等接口出现
@@ -39,21 +41,38 @@ fails=0
 while :; do
 	log "尝试固件 $FW（连续失败 $fails/$MAXFAIL）…"
 	_start=$(wc -l < $LOG)
-	python3 -u "$DIR/exploit.py" --iface "$IFACE" --target-ip "$TARGET" --firmware "$FW" --payload "$PAYLOAD" --ra-interval 5 -v >> $LOG 2>&1
+	python3 -u "$DIR/exploit.py" --iface "$IFACE" --target-ip "$TARGET" --firmware "$FW" --payload "$PAYLOAD" --ra-interval 1 -v >> $LOG 2>&1
 	rc=$?
 	log "固件 $FW 结束 rc=$rc"
 	if tail -n +$((_start+1)) "$LOG" | grep -q "RELAPSE: DONE"; then
 		log "越狱成功（日志出现 RELAPSE: DONE）"
 		if [ -f "$AUTOLOAD" ]; then
-			log "自动加载：推送 $AUTOLOAD → ${TARGET}:9021"
-			python3 -u "$DIR/ps5blu-push.py" "$TARGET" 9021 "$AUTOLOAD" 5 >> $LOG 2>&1
-			if tail -n 3 "$LOG" | grep -q "PUSH_OK"; then log "自动加载：payload 已送达 elfldr 9021（pldmgr 将按已保存的自动加载列表加载插件）"; else log "自动加载：推送失败（见上方 PUSH_RETRY），elfldr 仍可能在 9021 待命"; fi
+			log "自动加载：推送 $AUTOLOAD → ${TARGET}:9021（最多等约 50 秒，9021 可能稍后才监听）"
+			rm -f "$PUSHFAIL"
+			python3 -u "$DIR/ps5blu-push.py" "$TARGET" 9021 "$AUTOLOAD" 25 >> $LOG 2>&1
+			if tail -n 3 "$LOG" | grep -q "PUSH_OK"; then
+				log "自动加载：payload 已送达 elfldr 9021（pldmgr 将按已保存的自动加载列表加载插件）"
+			else
+				touch "$PUSHFAIL"
+				log "自动加载：推送失败（9021 一直未就绪）；已写 $PUSHFAIL 并保留 $IP/24，可稍后手动补推：python3 $DIR/ps5blu-push.py $TARGET 9021 $AUTOLOAD 25"
+			fi
 		else
 			log "自动加载：未找到 $AUTOLOAD，跳过推送"
 		fi
 		touch "$DONE"
-		log "已写入完成标记 $DONE；守护进程退出，不再重复注入"
-		exit 0
+		log "本轮越狱流程完成，写 $DONE；守护进程保持待命，等待 PS5 重启/离线后自动重新武装"
+		off=0
+		while [ -f "$DONE" ]; do
+			if ping -c 1 -W 1 "$TARGET" >/dev/null 2>&1; then off=0; else off=$((off+1)); fi
+			[ $off -ge 3 ] && break
+			sleep 2
+		done
+		rm -f "$DONE" "$PUSHFAIL"
+		log "检测到 PS5 已离线/重启，自动重新武装：等待 PS5 重新上线…"
+		while ! ping -c 1 -W 1 "$TARGET" >/dev/null 2>&1; do sleep 2; done
+		log "PS5 已重新上线，开始新一轮自动越狱（发 RA 触发 Solicit）"
+		fails=0
+		continue
 	fi
 	fails=$((fails+1))
 	if [ $fails -ge $MAXFAIL ]; then

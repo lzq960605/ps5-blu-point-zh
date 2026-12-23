@@ -29,3 +29,13 @@ stop_service() {
 	ip addr del "$ip/24" dev "$iface" 2>/dev/null
 	return 0
 }
+
+# 手动重启服务：清掉熔断/完成/推送失败标记与旧日志（LuCI「重启服务」「启动服务」都走这里）
+restart() {
+	rm -f /var/run/ps5blu.fused /var/run/ps5blu.done /var/run/ps5blu.pushfail /tmp/ps5blu.log
+	stop
+	sleep 2
+	# 旧 daemon 可能还在 sleep 冷却，进程被杀后锁目录会残留；等不到就强制清掉，保证能重新启动
+	if [ -d /var/run/ps5blu.lock ]; then rmdir /var/run/ps5blu.lock 2>/dev/null; fi
+	start
+}
