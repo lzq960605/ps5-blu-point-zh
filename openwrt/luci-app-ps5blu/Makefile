@@ -18,12 +18,31 @@ endef
 define Package/luci-app-ps5blu/description
   PS5 Blu-Point 中文管理界面：使能后路由器开机自动对 PS5 13.60 发起 DHCPv6 预认证 RCE 并完成 relapse 内核越狱。
 endef
+define Package/luci-app-ps5blu/conffiles
+/etc/config/ps5blu
+endef
+
+define Package/luci-app-ps5blu/postinst
+#!/bin/sh
+[ -n "$${IPKG_INSTROOT}" ] && exit 0
+# 升级后若服务原为启用状态：清旧标记并重启，避免旧 daemon 被覆盖退出后无人重新武装
+if [ "$$(uci -q get ps5blu.main.enabled)" = "1" ]; then
+	echo "ps5blu: package upgraded, restarting service..."
+	rm -f /var/run/ps5blu.fused /var/run/ps5blu.done /var/run/ps5blu.pushfail /tmp/ps5blu.log
+	/etc/init.d/ps5blu stop >/dev/null 2>&1
+	sleep 1
+	rmdir /var/run/ps5blu.lock 2>/dev/null
+	/etc/init.d/ps5blu start
+fi
+exit 0
+endef
+
 define Build/Compile
 endef
 define Package/luci-app-ps5blu/install
 	$(CP) ./root/* $(1)/
 	$(INSTALL_DIR) $(1)/usr/libexec/ps5blu
 	$(CP) ./payload/. $(1)/usr/libexec/ps5blu/
-	chmod +x $(1)/etc/init.d/ps5blu $(1)/usr/libexec/ps5blu/ps5blu-daemon.sh
+	chmod +x $(1)/etc/init.d/ps5blu $(1)/usr/libexec/ps5blu/ps5blu-daemon.sh $(1)/usr/libexec/ps5blu/ps5blu-run.sh
 endef
 $(eval $(call BuildPackage,luci-app-ps5blu))
