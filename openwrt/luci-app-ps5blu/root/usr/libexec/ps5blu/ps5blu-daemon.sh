@@ -61,10 +61,32 @@ while :; do
 		fi
 		touch "$DONE"
 		log "本轮越狱流程完成，写 $DONE；守护进程保持待命，等待 PS5 重启/离线后自动重新武装"
+		# PS5 是否还有越狱端口存活（elfldr 9021 / pldmgr 8084 / ROP 9020 任一开着即认为仍处于越狱态）
+		port_alive() {
+			python3 - "$TARGET" <<'PYEOF'
+import socket, sys
+host = sys.argv[1]
+for port in (9021, 8084, 9020):
+    s = socket.socket(); s.settimeout(0.4)
+    try:
+        if s.connect_ex((host, port)) == 0:
+            sys.exit(0)
+    finally:
+        s.close()
+sys.exit(1)
+PYEOF
+		}
 		off=0
+		deadports=0
 		while [ -f "$DONE" ]; do
-			if ping -c 1 -W 1 "$TARGET" >/dev/null 2>&1; then off=0; else off=$((off+1)); fi
-			[ $off -ge 15 ] && break  # zh tune: 连续离线约30秒才算重启，避免休眠短暂掉线被误判
+			if ping -c 1 -W 1 "$TARGET" >/dev/null 2>&1; then
+				off=0
+				if port_alive; then deadports=0; else deadports=$((deadports+1)); fi
+				[ $deadports -ge 5 ] && { log "检测到 PS5 在线但越狱端口全关约10秒，判定已重启未越狱"; break; }
+			else
+				off=$((off+1))
+			fi
+			[ $off -ge 15 ] && break  # 连续离线约30秒也算重启（休眠短暂掉线不会触发端口判定：休眠时 9021 仍在）
 			sleep 2
 		done
 		rm -f "$DONE" "$PUSHFAIL"

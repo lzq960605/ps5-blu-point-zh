@@ -12,7 +12,7 @@ define Package/luci-app-ps5blu
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
   TITLE:=PS5 Blu-Point 开机自动越狱 (DHCPv6 RCE, FW 8.00-13.60)
-  DEPENDS:=+luci-base +python3-light +python3-logging
+  DEPENDS:=+luci-base +python3-light +python3-logging +python3-codecs
   PKGARCH:=all
 endef
 define Package/luci-app-ps5blu/description
