@@ -49,12 +49,12 @@ while :; do
 		if [ -f "$AUTOLOAD" ]; then
 			log "自动加载：推送 $AUTOLOAD → ${TARGET}:9021（最多等约 50 秒，9021 可能稍后才监听）"
 			rm -f "$PUSHFAIL"
-			python3 -u "$DIR/ps5blu-push.py" "$TARGET" 9021 "$AUTOLOAD" 25 >> $LOG 2>&1
+			python3 -u "$DIR/ps5blu-push.py" "$TARGET" 9021 "$AUTOLOAD" 35 >> $LOG 2>&1
 			if tail -n 3 "$LOG" | grep -q "PUSH_OK"; then
 				log "自动加载：payload 已送达 elfldr 9021（pldmgr 将按已保存的自动加载列表加载插件）"
 			else
 				touch "$PUSHFAIL"
-				log "自动加载：推送失败（9021 一直未就绪）；已写 $PUSHFAIL 并保留 $IP/24，可稍后手动补推：python3 $DIR/ps5blu-push.py $TARGET 9021 $AUTOLOAD 25"
+				log "自动加载：推送失败（9021 一直未就绪）；已写 $PUSHFAIL 并保留 $IP/24，可稍后手动补推：python3 $DIR/ps5blu-push.py $TARGET 9021 $AUTOLOAD 35"
 			fi
 		else
 			log "自动加载：未找到 $AUTOLOAD，跳过推送"
@@ -64,7 +64,7 @@ while :; do
 		off=0
 		while [ -f "$DONE" ]; do
 			if ping -c 1 -W 1 "$TARGET" >/dev/null 2>&1; then off=0; else off=$((off+1)); fi
-			[ $off -ge 3 ] && break
+			[ $off -ge 15 ] && break  # zh tune: 连续离线约30秒才算重启，避免休眠短暂掉线被误判
 			sleep 2
 		done
 		rm -f "$DONE" "$PUSHFAIL"

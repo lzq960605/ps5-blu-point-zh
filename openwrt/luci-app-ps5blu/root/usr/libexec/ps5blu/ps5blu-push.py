@@ -2,7 +2,7 @@
 # ps5blu-push.py <host> <port> <elf> [attempts] — 越狱成功后把 autoloader/插件管理器 ELF 推到 PS5 elfldr
 import os, socket, sys, time
 host, port, path = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-attempts = int(sys.argv[4]) if len(sys.argv) > 4 else 25
+attempts = int(sys.argv[4]) if len(sys.argv) > 4 else 35
 data = open(path, "rb").read()
 for n in range(1, attempts + 1):
     try:
@@ -18,6 +18,6 @@ for n in range(1, attempts + 1):
         sys.exit(0)
     except Exception as e:
         print(f"PUSH_RETRY attempt={n}/{attempts} {host}:{port} err={e!r}")
-        time.sleep(2.0)
+        time.sleep(min(1.0, 0.2 * n))  # zh tune: fast first retries (0.2s,0.4s,...) then 1.0s
 print("PUSH_FAILED")
 sys.exit(1)
