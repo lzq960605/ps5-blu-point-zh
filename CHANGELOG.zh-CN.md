@@ -1,5 +1,15 @@
 # 更新日志（简体中文分支）
 
+## v1.2.4 — 13.60 实操调优稳定版（Exploit 14.6s / 成功后约 1s 送达 pldmgr）
+
+- 13.60 实测：`Exploit time: 14.6s`（v1.2.2 为 16.5–16.8s；v1.2.3 首轮 15.1–15.2s）；越狱成功到 pldmgr 送达约 1 秒（原 2–3s）。
+- 保留并验证：RA interval 1s；`wait_msg` 轮询 0.1s；`_recv_exact` 45s；pldmgr 原始未 strip 2,845,144 B；RSTRIP:=true。
+- 推送自适应重试：0.2/0.4/0.6/…/1.0s ×35（本次 PUSH_OK attempt=3，约 1s 送达）。
+- daemon 常驻 + 自动重新武装：成功后等 PS5 离线≥30 秒才判定重启（避免休眠 9 秒掉线误触发）；重新上线自动下一轮。
+- 失败尝试：KASLR poll 0.05s 被回退（过早 ping 误判 DEAD）；旧 ipk 的 pldmgr 被 RSTRIP strip 成 2,843,900 B 导致 elfldr BrokenPipe/9021 关闭——这两点已修/避开。
+- 更新域名 DNS 黑洞（dnsmasq `#`）：gs2/gst/update*，不影响登录 UI。
+- 附件：重新构建的 ipk（1.2.4-r1，pldmgr 2,845,144 B）、Windows exe v1.2.4（上游 91ab2ca + 内置 Python+scapy）、海报 v1.2.4。
+
 ## v1.2.3 — 同步上游 `91ab2ca` + 低风险提速（RA 1s / poll 0.1s）
 
 ### 上游同步（4b69503 → 91ab2ca）

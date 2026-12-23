@@ -4,6 +4,10 @@ import os, socket, sys, time
 host, port, path = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 attempts = int(sys.argv[4]) if len(sys.argv) > 4 else 35
 data = open(path, "rb").read()
+# 防呆：v1.2.2 的 ipk 曾把 pldmgr 自动 strip 成 2,843,900 B，推给 elfldr 会 BrokenPipe 并把 9021 弄挂
+if data[:4] != b'\x7fELF' or len(data) != 2845144:
+    print(f"PUSH_BAD_ELF size={len(data)} path={path} (expect 2845144 original unstripped pldmgr)")
+    sys.exit(2)
 for n in range(1, attempts + 1):
     try:
         s = socket.create_connection((host, port), timeout=5)
