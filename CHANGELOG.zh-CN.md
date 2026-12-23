@@ -1,5 +1,15 @@
 # 更新日志（简体中文分支）
 
+## v1.2.7 — 插件内置更新检查阻断（15 域名 · 补上 ps5.update.playstation.net 通配）
+
+- **新增内置更新阻断脚本** `/usr/libexec/ps5blu/ps5blu-updateblock.sh`：通过 dnsmasq `address=/domain/#` 把 15 个索尼更新域名解析为 NULL（0.0.0.0 / ::），不影响登录/桌面 UI。
+  - 关键补漏：`ps5.update.playstation.net`（dnsmasq 通配覆盖 `fsa01/fjp01/djp01/fus01…` 所有区域 `*.ps5.update.playstation.net` 更新检查/固件节点；此前只有 update.playstation.net 等 7 条，群友主机因此弹出“发现可使用的新版本系统软件”更新提示）。
+  - 其他：`update.playstation.net / update2 / update3 / update4 / update.net.playstation.net / al02.cdn.update.playstation.net / gst.prod.dl.playstation.net / gs2.ww.prod.dl.playstation.net / gs2.prod.dl.playstation.net / sgst.prod.dl.playstation.net / oss.dl.playstation.net / gs.ww.np.dl.playstation.net / b0.ww.np.dl.playstation.net / psn-rsc.prod.dl.playstation.net`。
+- **UCI `ps5blu.main.block_updates` 默认 `1`**；`start_service` 自动 apply/remove；旧配置缺省按开启；Makefile `prerm` 卸载自动清理 UCI 规则；LuCI 增加中文开关「阻断 PS5 系统/游戏更新检查（DNS 黑洞）」并说明需 PS5 DNS 指向路由器、开启时商店/游戏下载也会受影响。
+- 路由器实测：`15/15 domains active`；`nslookup fsa01.ps5.update.playstation.net` → `0.0.0.0` / `::`；`www.playstation.com` 正常解析。
+- 继承 v1.2.6：exploit 动态 PS5 来源过滤（邻居 MAC→EUI-64 LL，拒绝 iPad 等其它设备抢包）；daemon 运行 `/var/run` 副本防升级退出；conffiles + postinst 升级自动重启；端口探测重武装；`python3-codecs` 依赖；`PUSH_BAD_ELF` 防呆；RSTRIP:=true + 原始 pldmgr 2,845,144 B；上游 91ab2ca；13.60 实测 Exploit 14.6s、成功后约 1 秒送达；RA1/poll0.1/timeout45。
+- 附件：luci-app-ps5blu_1.2.7-r1_all.ipk、PS5_BluPoint_v1.2.7_win_x64.exe、00_all_in_one.png v1.2.7。
+
 ## v1.2.6 — 来源过滤（多设备 LAN 不抢包）· 升级 ipk 不再弄死 daemon
 
 - **exploit.py 动态过滤 PS5 来源**：从 IPv4 邻居表读 PS5 MAC（Linux/iStoreOS `ip neigh show 10.77.0.2`，Windows `arp -a`）→ 算 EUI-64 链路本地（如 c0:15:1b:30:7d:ad → fe80::c215:1bff:fe30:7dad）→ ASLR 阶段 Solicit/Request、GOT 阶段 Solicit/带 GOT 的 Request 共 4 处只接受 PS5 来源，其他设备（iPad/Mac 等）的 Solicit 打印 Ignore 丢弃；取不到 MAC 时警告并回退旧行为。修复局域网其它设备 RA 触发的 DHCPv6 抢包/拖慢（群友实测被 iPad 抢走阶段二导致 GOT leak failed / 首轮 37s）。
