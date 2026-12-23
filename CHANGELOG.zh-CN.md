@@ -1,5 +1,16 @@
 # 更新日志（简体中文分支）
 
+## v1.2.6 — 来源过滤（多设备 LAN 不抢包）· 升级 ipk 不再弄死 daemon
+
+- **exploit.py 动态过滤 PS5 来源**：从 IPv4 邻居表读 PS5 MAC（Linux/iStoreOS `ip neigh show 10.77.0.2`，Windows `arp -a`）→ 算 EUI-64 链路本地（如 c0:15:1b:30:7d:ad → fe80::c215:1bff:fe30:7dad）→ ASLR 阶段 Solicit/Request、GOT 阶段 Solicit/带 GOT 的 Request 共 4 处只接受 PS5 来源，其他设备（iPad/Mac 等）的 Solicit 打印 Ignore 丢弃；取不到 MAC 时警告并回退旧行为。修复局域网其它设备 RA 触发的 DHCPv6 抢包/拖慢（群友实测被 iPad 抢走阶段二导致 GOT leak failed / 首轮 37s）。
+- **升级 ipk 不再弄死正在待命的 daemon**：
+  · 新增 `/usr/libexec/ps5blu/ps5blu-run.sh`：把 daemon 脚本拷到 `/var/run/ps5blu-daemon.run.sh` 再 exec（opkg 覆盖原文件不影响正在运行的 ash 副本）；init 改为启动 runner。
+  · Makefile 增加 `conffiles: /etc/config/ps5blu`（升级保留 enabled/固件/目标 IP 等设置，不再重置成 0）。
+  · Makefile 增加 `postinst`：升级后若 `enabled=1` 自动清 fused/done/pushfail/log 与残留 lock 并重启服务加载新代码；原来禁用则不动。
+  · chmod runner。
+- 继承 v1.2.5：daemon 待命端口探测重武装（9021/8084/9020 全关约10s→重新武装，快速重启<30s 也生效）；`python3-codecs` 依赖；上游 91ab2ca；13.60 实测 Exploit 14.5–14.6s、成功后约1秒送达 pldmgr；RSTRIP:=true + 原始 pldmgr 2,845,144 B；PUSH_BAD_ELF 防呆；RA1/poll0.1/timeout45；KASLR poll 0.2s 稳定版。
+- 附件：luci-app-ps5blu_1.2.6-r1_all.ipk（含 runner/postinst/conffiles、来源过滤 exploit）、PS5_BluPoint_v1.2.6_win_x64.exe（内置 Python+scapy+最新 exploit）、00_all_in_one.png v1.2.6。
+
 ## v1.2.5 — 采纳群友端口探测重武装补丁 · iStoreOS 依赖补全
 
 - **daemon 自动重新武装改进**（来自群友 iStoreOS 实测反馈）：PS5 快速重启掉线 <30 秒时，仅靠离线计时不会触发；新增待命循环端口探测——PS5 能 ping 通但 `9021`(elfldr) / `8084`(pldmgr) / `9020`(ROP) 连续 5 次（约 10 秒）全关 → 判定「已重启未越狱」→ 自动清 done 重新武装；原「连续离线约 30 秒」条件保留作兜底。休眠时 9021 仍在，不会误触发。
