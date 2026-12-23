@@ -1,5 +1,13 @@
 # 更新日志（简体中文分支）
 
+## v1.2.5 — 采纳群友端口探测重武装补丁 · iStoreOS 依赖补全
+
+- **daemon 自动重新武装改进**（来自群友 iStoreOS 实测反馈）：PS5 快速重启掉线 <30 秒时，仅靠离线计时不会触发；新增待命循环端口探测——PS5 能 ping 通但 `9021`(elfldr) / `8084`(pldmgr) / `9020`(ROP) 连续 5 次（约 10 秒）全关 → 判定「已重启未越狱」→ 自动清 done 重新武装；原「连续离线约 30 秒」条件保留作兜底。休眠时 9021 仍在，不会误触发。
+- **Makefile DEPENDS 增加 `python3-codecs`**：iStoreOS 等系统的 python3-light 默认缺 `unicodedata`，发 RA 时会报 `unknown encoding: idna`；装 ipk 时自动带上。
+- 其余继承 v1.2.4：上游 `91ab2ca`（4.03–6.50 relapse、TCP pivot 重构、57 固件、3.21 KERNEL offsets）、13.60 实测 **Exploit 14.6s**、成功后约 **1 秒**送达原始 pldmgr（2,845,144 B，RSTRIP:=true）、`PUSH_BAD_ELF` 防呆（拒绝被 strip 成 2,843,900 B 的坏 ELF）、RA 1s / wait_msg 0.1s、push 自适应重试 ×35。
+- 群友实测：打上端口探测补丁后 13.60 下一轮 `Exploit time: 14.5s`、PUSH_OK attempt=3；iStoreOS 补 `python3-codecs` 后正常。
+- 附件：luci-app-ps5blu_1.2.5-r1_all.ipk、PS5_BluPoint_v1.2.5_win_x64.exe、00_all_in_one.png（v1.2.5）。
+
 ## v1.2.4 — 13.60 实操调优稳定版（Exploit 14.6s / 成功后约 1s 送达 pldmgr）
 
 - 13.60 实测：`Exploit time: 14.6s`（v1.2.2 为 16.5–16.8s；v1.2.3 首轮 15.1–15.2s）；越狱成功到 pldmgr 送达约 1 秒（原 2–3s）。
