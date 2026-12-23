@@ -57,7 +57,7 @@ jobs:
           EOF
           echo /etc/config/ps5blu > /tmp/stage/CONTROL/conffiles
           mkdir -p /tmp/out
-          "$SDK/scripts/ipkg-build" -o root /tmp/stage /tmp/out || bash "$SDK/scripts/ipkg-build" -o root /tmp/stage /tmp/out
+          bash "$SDK/scripts/ipkg-build" /tmp/stage /tmp/out
           ls -l /tmp/out
 
       - name: Collect artifacts
