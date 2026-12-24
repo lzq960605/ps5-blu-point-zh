@@ -1,5 +1,17 @@
 # 更新日志（简体中文分支）
 
+## v1.2.9 — 上游修复越狱后约 36–37 分钟断电崩溃（exit DHCPv6 thread + repair_net_state）
+
+- **根因（上游确认）**：越狱成功后 DHCPv6 线程被留在 usleep 休眠，约 36–37 分钟后触发崩溃/断电；本分支 13.60 实测四次离线间隔均为越狱成功后 37m01s–37m05s，与旧/新 TCP pivot、更新阻断 7/15 条、PS5Upload 客户端均无关。
+- **同步上游 `2bc4f3f`（包含 `7e2e2e9`、`1ceab1c`）**：
+  - `7e2e2e9` Fix ~36-minute crash: exit DHCPv6 thread instead of sleeping（`rop.py` 增加 `repair_net_state()` + `exit_thread()`，退出 DHCPv6 线程不再 sleep）
+  - `2bc4f3f` Remove exit_thread_clean; standardize on repair_net_state + exit_thread（`chains/relapse.py`、`chains/relapse_stages.py`、`rop.py`）
+  - `1ceab1c` Fix RSI clobber on 2.00–5.50: pop_rdx uses mov rdx,rsi fallback（`rop.py`）
+  - 保留 zh：`_recv_exact` timeout=45、动态 PS5 来源过滤、README 中文、更新阻断 15 域名、休眠安全 daemon、端口探测重武装。
+- **13.60 实测**：05:07:10 越狱成功 `Exploit time: 15.6s`，日志出现 `RELAPSE: DONE — DHCPv6 thread exited, TCP closed`；到 06:10 已存活 63 分钟（旧版 37 分钟必挂），之后正常进入休眠，夜间稳定，不再断电。
+- 继承全部前版：上游 91ab2ca 固件覆盖/TCP pivot；`RSTRIP:=true` + 原始 pldmgr 2,845,144 B、`PUSH_BAD_ELF`、自适应推送 ×35、来源过滤、防升级杀 daemon、conffiles+postinst、端口探测、`python3-codecs`、内置更新阻断 15 域名、RA1/poll0.1/timeout45、KASLR 0.2s 稳定版。
+- 附件：luci-app-ps5blu_1.2.9-r1_all.ipk、PS5_BluPoint_v1.2.9_win_x64.exe、00_all_in_one.png v1.2.9。
+
 ## v1.2.8 — 休眠安全：端口探测重武装需先检测到 PS5 真实掉线
 
 - 修复 v1.2.5–v1.2.7 daemon 端口探测对休眠的误判：PS5 进入休眠/网络待机时 ping 仍通、但 9021/8084/9020 关闭，旧逻辑约 10 秒后误判「已重启未越狱」，清 done 并向休眠机发 RA，两轮无 Solicit 后熔断（12-23 18:54–19:06 实测日志）。
