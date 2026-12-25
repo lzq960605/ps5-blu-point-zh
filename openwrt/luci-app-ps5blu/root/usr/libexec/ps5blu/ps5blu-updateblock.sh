@@ -30,7 +30,7 @@ case "$ACTION" in
       echo "user=dnsmasq"
       echo "group=dnsmasq"
       echo "server=127.0.0.1#53"
-      for d in $LIST; do echo "address=/$d/#"; done
+      for d in $LIST; do echo "local=/$d/"; done
     } > "$CONF"
     mkdir -p /usr/share/nftables.d/ruleset-pre
     cat > "$NFT" <<EOF
@@ -57,7 +57,7 @@ EOF
     echo "updateblock: standalone targeted removed"
     ;;
   status)
-    n=$(grep -c '^address=/.*/#' "$CONF" 2>/dev/null)
+    n=$(grep -c '^local=/.*/' "$CONF" 2>/dev/null)
     echo "updateblock: standalone instance domains=$n/$(echo $LIST | wc -w) target=$TARGET listen=${HOST}:5353 pid=$(pgrep -f 'dnsmasq -C /etc/ps5blu-dnsblock.conf' | head -1)"
     echo "nft redirect rules: $(nft list table inet ps5dns 2>/dev/null | grep -c redirect)"
     ;;
