@@ -1,5 +1,20 @@
 # 更新日志（简体中文分支）
 
+## v1.3.0 — 单次 DHCPv6 exchange（13.60 实测 10.5s）· 定向更新阻断（只挡已越狱 PS5，不伤未越狱 PS5 的 PSN）
+
+- **同步上游 `efdf762`（含 `bcf1cb4`、`86f1dd3`、`8942420`、`144dcb4`）**：
+  - `bcf1cb4` Single-exchange exploit：OOB Advertise → Request(N) → **直接 Exploit Reply**（GOT overflow/unlink/timer chain）→ timer1 带 GOT 的 Request → ROP → TCP pivot；不再等第二次 Solicit。`efdf762` README 标称约 10s。
+  - `poc.py derive_N` 改为候选法（支持 warm/alt receive slot 的 bk 未对齐情况）；`rop.py`/`chains/relapse*.py`/`offsets.py` 同步 4.xx–6.xx、2.xx–5.xx 修正。
+  - 13.60 实机：19:25:01 越狱成功，`Exploit time: 10.5s`（旧版 14.5–15.6s），`RELAPSE: DONE — DHCPv6 thread exited, TCP closed`，PUSH_OK attempt=2。
+- **更新阻断改为按目标 PS5 定向（修复误伤未越狱 PS5 的 PSN）**：
+  - 不再写全局 `dhcp.@dnsmasq[0].address`；新增独立实例 `dhcp.ps5blu_dns`（dnsmasq 监听 `10.77.0.1:5353`，15 条更新域名返回 NULL，其余转发 `127.0.0.1#53`）。
+  - 新增 nft 表 `ps5dns`（`ruleset-pre/22-ps5-dns.nft`）：仅 `ip saddr 10.77.0.2`（已越狱 target_ip）的 udp/tcp 53 重定向到 :5353；未越狱 PS5/其它设备走主 DNS `192.168.10.1:53`，0 条阻断，PSN 正常。
+  - 实测：主 DNS 解析 fsa01/gst/accounts 均真实 IP；定向实例 fsa01/gst → 0.0.0.0/::，accounts.api.playstation.com → 真实 184.27.40.38。
+  - `block_updates` 默认恢复 `1`；旧全局规则 apply 时自动清理；`remove` 删除独立实例与 nft 表。
+- 保留 zh：动态 PS5 来源过滤（新单次流程 3 处）、`wait_msg` poll 0.1s（Linux/Windows）、`_recv_exact` timeout=45、中文 README/海报、`RSTRIP:=true` + 原始 pldmgr 2,845,144 B、`PUSH_BAD_ELF`、自适应推送×35、`python3-codecs`、休眠安全 daemon（端口探测需先掉线）、`/var/run` 副本防升级退出、conffiles+postinst、prerm 清理。
+- Windows exe 已用上游单次 exchange + 来源过滤代码重建；`tools/ps5upload_standby_guard.ps1` 默认不在本 ipk 内，桌面包可用（待机自动关/上线自动重开，可自行停用）。
+- 附件：luci-app-ps5blu_1.3.0-r1_all.ipk、PS5_BluPoint_v1.3.0_win_x64.exe、00_all_in_one.png v1.3.0。
+
 ## v1.2.9 — 上游修复越狱后约 36–37 分钟断电崩溃（exit DHCPv6 thread + repair_net_state）
 
 - **根因（上游确认）**：越狱成功后 DHCPv6 线程被留在 usleep 休眠，约 36–37 分钟后触发崩溃/断电；本分支 13.60 实测四次离线间隔均为越狱成功后 37m01s–37m05s，与旧/新 TCP pivot、更新阻断 7/15 条、PS5Upload 客户端均无关。
