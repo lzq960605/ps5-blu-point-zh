@@ -50,6 +50,6 @@ define Package/luci-app-ps5blu/install
 	$(CP) ./root/* $(1)/
 	$(INSTALL_DIR) $(1)/usr/libexec/ps5blu
 	$(CP) ./payload/. $(1)/usr/libexec/ps5blu/
-	chmod +x $(1)/etc/init.d/ps5blu $(1)/usr/libexec/ps5blu/ps5blu-daemon.sh $(1)/usr/libexec/ps5blu/ps5blu-run.sh $(1)/usr/libexec/ps5blu/ps5blu-updateblock.sh
+	chmod +x $(1)/etc/init.d/ps5blu $(1)/usr/libexec/ps5blu/ps5blu-daemon.sh $(1)/usr/libexec/ps5blu/ps5blu-run.sh $(1)/usr/libexec/ps5blu/ps5blu-updateblock.sh $(1)/etc/init.d/ps5blu-dnsblock
 endef
 $(eval $(call BuildPackage,luci-app-ps5blu))
