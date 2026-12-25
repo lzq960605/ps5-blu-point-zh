@@ -22,9 +22,9 @@ All three vulnerabilities confirmed present via static analysis (MOVBE cluster +
 
 | Range | Versions | Chain | Hardware-confirmed |
 |-------|----------|-------|--------------------|
-| **2.00–5.50** | 19 versions | **Full jailbreak** (mov_rdx_rsi fallback, LC R8 JOP) | 5.02 (KASLR leak confirmed) |
+| **2.00–5.50** | 19 versions | **Full jailbreak** (mov_rdx_rsi fallback, LC R8 JOP) | 4.51, 5.02 |
 | **6.00–7.61** | 9 versions | **Full jailbreak** (LC R8 JOP fallback) | 7.20, 7.40, 7.61 |
-| **8.00–13.60** | 28 versions | **Full jailbreak** (DHCPv6 → KASLR → relapse → kexec) | 9.40, 11.40, 12.70, 13.20, 13.60 |
+| **8.00–13.60** | 28 versions | **Full jailbreak** (DHCPv6 → KASLR → relapse → kexec) | 9.40, 11.40, 12.00, 12.70, 13.20, 13.40, 13.60 |
 | **14.00** | 1 version | **DHCPv6 RCE** (userland PoC) | Notification RCE live-tested on retail. Relapse patched on 14.00 |
 | 14.10–14.23 | — | Vulns confirmed, offsets not derived | — |
 | 14.40 | — | **Unknown** | Needs vuln test to determine if patched |
@@ -134,7 +134,7 @@ sudo python3 exploit.py --iface eth0 --target-ip 10.77.0.2 --firmware 9.00
 sudo python3 exploit.py --iface eth0 --target-ip 10.77.0.2 --dry-run
 ```
 
-Then trigger **"Test Internet Connection"** on the PS5. The exploit takes ~16 seconds from first Solicit to completion.
+Then trigger **"Test Internet Connection"** on the PS5. The exploit completes in ~10 seconds from first Solicit.
 
 ### Finding Your Interface (Windows)
 
@@ -153,21 +153,24 @@ Use the `InterfaceIndex` value with `--ifindex`.
 
 ## How It Works
 
-1. **Router Advertisement** — PS5 initiates DHCPv6
-2. **Exchange 1** — Oversized Advertise leaks heap pointers (ASLR bypass)
-3. **Exchange 2** — DNS overflow + fake chunk unlink + timer chain, GOT leak reveals `libSceLibcInternal` and `libkernel` bases
-4. **Exchange 2b** — Buffer overwrite arms a delayed timer with `LC_PIVOT`, stack pivot into ROP chain
+The full exploit completes in a single DHCPv6 exchange:
+
+1. **Router Advertisement** — PS5 initiates DHCPv6, sends a Solicit
+2. **OOB Advertise** — Oversized IA_NA leaks heap pointers, defeating ASLR
+3. **Exploit Reply** — PS5 sends a Request (leak extracted), we reply with DNS overflow + fake chunk unlink + timer chain — GOT leak reveals `libSceLibcInternal` and `libkernel` bases
+4. **ROP Overwrite** — Buffer overwrite arms a delayed timer with `LC_PIVOT`, stack pivot into ROP chain
 5. **TCP Pivot** — ROP opens a TCP listener, accepts a connection, reads the next-stage payload
 6. **KASLR Leak** — Route socket trick leaks a kernel return address
 7. **Relapse** — AIO multi-wait mode-0 UAF, sysctl OID corruption, kernel read/write, privilege escalation, kexp + elfldr launch
 
 ## Credits
 
-- Kernel exploit technique (relapse/AIO UAF) and [wobkot](https://github.com/ufm42/wobkot) by ufm42
-- [kexp](https://github.com/ufm42/kexp) kernel exploit payload by ufm42
+- Relapse kernel exploit (AIO multi-wait mode-0 UAF) by [ntfargo](https://github.com/ntfargo) and [soniciso1](https://github.com/soniciso1)
+- [wobkot](https://github.com/ufm42/wobkot) jailbreak tools and [kexp](https://github.com/ufm42/kexp) kernel exploit payload by [ufm42](https://github.com/ufm42)
 - [elfldr](https://github.com/ps5-payload-dev/elfldr) ELF loader by ps5-payload-dev
 - [Dr.Yenyen](https://github.com/DrYenyen) for domain knowledge and testing
 - [Singh2996](https://github.com/Singh2996) for 7.61 relapse fixes (firmware-aware buffers, proc_aio_info, post_esc patching, gadget lookups)
+- [15432](https://github.com/15432) for 4.51 relapse fixes (RSI/RDX ordering, CONN_FD relocation, oid_c/walk_counter corrections, derive_N alternate slot, GOT leak retry)
 
 ## License
 
