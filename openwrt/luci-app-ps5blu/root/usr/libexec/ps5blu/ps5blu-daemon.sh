@@ -31,7 +31,12 @@ while ! ip link show dev "$IFACE" >/dev/null 2>&1; do
 done
 # 熔断标记：连续失败后需手动删除 /var/run/ps5blu.fused 或重启服务才会恢复
 if [ -f "$FUSED" ]; then log "检测到熔断标记 $FUSED，不自动重试"; exit 0; fi
+updateblock_redirect() {
+  [ "$(uci -q get ps5blu.main.block_updates)" = "1" ] || return 0
+  [ -x "$DIR/ps5blu-updateblock.sh" ] && "$DIR/ps5blu-updateblock.sh" "$1" >> $LOG 2>&1
+}
 if [ -f "$DONE" ]; then log "检测到已完成标记 $DONE（已越狱成功），不重复注入；删除该文件或重启服务可再次执行"; exit 0; fi
+updateblock_redirect redirect-off  # 开机/登录阶段先不重定向 DNS，越狱成功后才挡更新
 
 ip addr show dev "$IFACE" | grep -q " $IP/" || ip addr add "$IP/24" dev "$IFACE" 2>/dev/null
 [ -f "$LOG" ] && [ "$(wc -c < $LOG)" -gt 1048576 ] && mv "$LOG" "$LOG.1"
@@ -60,6 +65,7 @@ while :; do
 			log "自动加载：未找到 $AUTOLOAD，跳过推送"
 		fi
 		touch "$DONE"
+		updateblock_redirect redirect-on  # 越狱成功后只对已越狱 PS5 开启更新阻断
 		log "本轮越狱流程完成，写 $DONE；守护进程保持待命，等待 PS5 重启/离线后自动重新武装"
 		# PS5 是否还有越狱端口存活（elfldr 9021 / pldmgr 8084 / ROP 9020 任一开着即认为仍处于越狱态）
 		port_alive() {
@@ -97,6 +103,7 @@ PYEOF
 			[ $off -ge 15 ] && break  # 连续离线约30秒也算重启
 			sleep 2
 		done
+		updateblock_redirect redirect-off  # PS5 离线/重启：撤掉重定向，下次开机登录不卡
 		rm -f "$DONE" "$PUSHFAIL"
 		log "检测到 PS5 已离线/重启，自动重新武装：等待 PS5 重新上线…"
 		while ! ping -c 1 -W 1 "$TARGET" >/dev/null 2>&1; do sleep 2; done
