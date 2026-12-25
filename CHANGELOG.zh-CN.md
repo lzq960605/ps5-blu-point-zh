@@ -1,5 +1,17 @@
 # 更新日志（简体中文分支）
 
+## v1.3.1 — 定向更新阻断改为独立 procd dnsmasq（免疫 CordCloud/OpenClash 覆写 DNS）
+
+- 问题：v1.3.0 的定向实例用 UCI `dhcp.ps5blu_dns` 命名 dnsmasq；CordCloud/OpenClash 启动或重载时会整份覆写 `dhcp` 配置（日志可见“覆写完成/守护程序：重新设置 Dnsmasq 的 DNS 转发选项…”，主 DNS 被改为 `127.0.0.1#7974`），把命名实例的 `server=127.0.0.1#53` 冲掉 → 已越狱 PS5 的 `10.77.0.1:5353` 对 PSN/Google 等普通域名返回 no-address（没网）。
+- 修复：定向实例改为**独立配置文件 `/etc/ps5blu-dnsblock.conf` + 独立 procd 服务 `/etc/init.d/ps5blu-dnsblock`**（`dnsmasq -C /etc/ps5blu-dnsblock.conf -k`，监听 `10.77.0.1:5353`，15 条更新域名返回 NULL，其余 `server=127.0.0.1#53`）；不再使用 UCI 命名实例。apply 时清理旧 `dhcp.ps5blu_dns` / 旧全局 address 规则。
+- nft `ps5dns` 仍仅重定向源 `10.77.0.2` 的 UDP/TCP 53 到 :5353；未越狱 PS5 用主 DNS `192.168.10.1`，完全不受影响。
+- 路由器实测（模拟 CordCloud 重启主 dnsmasq 后）：
+  - 独立实例 PID 存活、仅监听 `10.77.0.1:5353`；
+  - 主 DNS：fsa01→23.213.218.166、gst→真实 CDN、accounts.api→104.115.209.4、google→真实 IP；
+  - 定向 DNS：fsa01/gst→0.0.0.0（更新被挡）、accounts/api→104.115.209.4、google→真实 IP（普通上网/PSN正常）。
+- 继承 v1.3.0：上游 efdf762 单次 DHCPv6 exchange（13.60 实测 10.5s）、36 分钟断电修复、来源过滤、RSTRIP:=true + 原始 pldmgr、PUSH_BAD_ELF、python3-codecs、休眠安全 daemon、conffiles/postinst/prerm、Windows exe v1.3.1。
+- 附件：luci-app-ps5blu_1.3.1-r1_all.ipk、PS5_BluPoint_v1.3.1_win_x64.exe、00_all_in_one.png v1.3.1。
+
 ## v1.3.0 — 单次 DHCPv6 exchange（13.60 实测 10.5s）· 定向更新阻断（只挡已越狱 PS5，不伤未越狱 PS5 的 PSN）
 
 - **同步上游 `efdf762`（含 `bcf1cb4`、`86f1dd3`、`8942420`、`144dcb4`）**：
