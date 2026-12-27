@@ -1,5 +1,15 @@
 # 更新日志（简体中文分支）
 
+## v1.3.3 — 同步上游 cad94db（derive-N 扫描修复 / 来源改用 Solicit 链路本地地址）
+
+- 同步上游 `652217f` → `ade513b`（合并提交 `cad94db`）：
+  - 扫描 pool 中的 `buf_hdr` 候选而不是只硬编码两个地址；`buf_hdr` / `buf_data_off` 通过 exploit 地址计算一路传入 relapse bootstrap 与 orchestrator；
+  - bootstrap 读取由 `read()` 改为 `recvfrom(MSG_WAITALL)`，避免分片/短读导致 bootstrap 失败；
+  - 移除 `--target-ip` 依赖，exploit 内部所有 ping 改用 Solicit 里的 IPv6 link-local 地址。
+- 保留简体分支定制：`exploit.py` 重新加回可选 `--target-ip`（默认 10.77.0.2），仅用于 zh 的邻居表 MAC→EUI-64 来源过滤查表，避免路由器 daemon 传参报错；重发 Solicit/Request 仍按 `_is_ps5` 过滤；`_recv_exact` timeout=45；中文 README/海报；updateblock 15 域名（7 系统 + 8 游戏 CDN，登录域名放行）；RSTRIP、pldmgr 推送、休眠守护等既有修复不变。
+- 说明：上游新 derive-N 扫描逻辑未经本分支 13.60 实机复测；2.xx/14.00 相关需对应固件验证。
+- 附件：luci-app-ps5blu_1.3.3-r1_all.ipk、PS5_BluPoint_v1.3.3_win_x64.exe、00_all_in_one.png v1.3.3。
+
 ## v1.3.2 — 同步上游 563a404（2.xx GOT leak / 原生 SPRX 模拟器 / 14.00 offsets 补齐 / 提速）
 
 - 同步上游 `87255d2` → `a8f0ac9`（含中间 PR #16 提交；`d2ec4ea` 已被上游 `563a404` revert，净效果为跳过）：
