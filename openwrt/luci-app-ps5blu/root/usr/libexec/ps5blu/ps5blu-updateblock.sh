@@ -1,7 +1,7 @@
 #!/bin/sh
 # PS5 更新阻断 v3（定向 + 防火墙 IP 集拒绝）：
 # - 独立 procd dnsmasq（/etc/ps5blu-dnsblock.conf，10.77.0.1:5353）不做 NXDOMAIN/NULL 拦截，正常返回真实 IP（登录/插件下载快）
-# - 对 15 个索尼更新域名用 dnsmasq nftset 把解析出的 IP 加入 nft 集合 inet ps5blu_update v4/v6
+# - 对 8 个游戏更新 CDN 域名（不挡系统更新检查/登录域名）用 dnsmasq nftset 把解析出的 IP 加入 nft 集合 inet ps5blu_update v4/v6
 # - nft filter（仅已越狱 target_ip 的流量）对这些 IP 的 TCP 80/443 回 RST、其余回 ICMP port-unreachable（快速失败）
 # - nft ps5dns 仅把 target_ip 的 DNS 重定向到独立实例（其它设备/未越狱 PS5 直接走主 DNS，完全不受影响）
 # - 两个 nft 表写入 /usr/share/nftables.d/ruleset-pre 持久化；CordCloud/OpenClash 覆写 dhcp/重启主 dnsmasq 不影响独立实例
@@ -12,7 +12,7 @@ CONF=/etc/ps5blu-dnsblock.conf
 INIT=/etc/init.d/ps5blu-dnsblock
 DNS_NFT=/usr/share/nftables.d/ruleset-pre/22-ps5-dns.nft
 IP_NFT=/usr/share/nftables.d/ruleset-pre/23-ps5-update-ipblock.nft
-LIST="ps5.update.playstation.net update.playstation.net update2.playstation.net update3.playstation.net update4.playstation.net update.net.playstation.net al02.cdn.update.playstation.net gst.prod.dl.playstation.net gs2.ww.prod.dl.playstation.net gs2.prod.dl.playstation.net sgst.prod.dl.playstation.net oss.dl.playstation.net gs.ww.np.dl.playstation.net b0.ww.np.dl.playstation.net psn-rsc.prod.dl.playstation.net"
+LIST="gst.prod.dl.playstation.net gs2.ww.prod.dl.playstation.net gs2.prod.dl.playstation.net sgst.prod.dl.playstation.net oss.dl.playstation.net gs.ww.np.dl.playstation.net b0.ww.np.dl.playstation.net psn-rsc.prod.dl.playstation.net"
 clean_legacy() {
   for e in $(uci -q show dhcp.@dnsmasq[0].address 2>/dev/null | sed -n "s/.*address='\([^']*\)'.*/\1/p"); do
     case "$e" in */#|/ps5.update.playstation.net/|/update.playstation.net/|/gst.prod.dl.playstation.net/) uci -q del_list dhcp.@dnsmasq[0].address="$e";; esac
@@ -66,7 +66,7 @@ EOF
     nft delete table inet ps5blu_update 2>/dev/null
     fw4 restart >/dev/null 2>&1
     [ -x "$INIT" ] && { "$INIT" enable; "$INIT" restart; }
-    echo "updateblock: v3 applied (DNS real IP via ${HOST}:5353; target=$TARGET connections to update CDN IPs rejected by nft)"
+    echo "updateblock: v3 selective-8 applied (DNS real IP via ${HOST}:5353; target=$TARGET connections to update CDN IPs rejected by nft)"
     ;;
   remove)
     [ -x "$INIT" ] && { "$INIT" stop >/dev/null 2>&1; "$INIT" disable >/dev/null 2>&1; }
@@ -85,7 +85,7 @@ EOF
   status)
     n=$(grep -c '^nftset=.*#v4' "$CONF" 2>/dev/null)
     v4=$(nft list set inet ps5blu_update v4 2>/dev/null | grep -c 'elements')
-    echo "updateblock: v3 domains=$n/15 target=$TARGET listen=${HOST}:5353 pid=$(pgrep -f 'dnsmasq -C /etc/ps5blu-dnsblock.conf' | head -1) redirect_rules=$(nft list table inet ps5dns 2>/dev/null | grep -c redirect) update_ipv4_elements=$v4"
+    echo "updateblock: v3 domains=$n/8 target=$TARGET listen=${HOST}:5353 pid=$(pgrep -f 'dnsmasq -C /etc/ps5blu-dnsblock.conf' | head -1) redirect_rules=$(nft list table inet ps5dns 2>/dev/null | grep -c redirect) update_ipv4_elements=$v4"
     ;;
   *) echo "usage: $0 apply|remove|status"; exit 1;;
 esac
