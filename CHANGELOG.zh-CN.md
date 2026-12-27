@@ -1,5 +1,15 @@
 # 更新日志（简体中文分支）
 
+## v1.3.2 — 同步上游 563a404（2.xx GOT leak / 原生 SPRX 模拟器 / 14.00 offsets 补齐 / 提速）
+
+- 同步上游 `87255d2` → `a8f0ac9`（含中间 PR #16 提交；`d2ec4ea` 已被上游 `563a404` revert，净效果为跳过）：
+  - `87255d2`：2.xx GOT leak 支持、原生 SPRX 模拟器（`tools/emu_scenet.c`、`tools/run_emu.py`，替换旧 `tools/replay_chain.py`）、`emu_scenet` DYNLIBDATA 修复、`kaslr_leak.py` 修正；
+  - `dd023bd` 等：单次 exchange 与 Relapse 阶段提速；`cace872` 恢复 `setup_batch` sleep 保持 Relapse 稳定；
+  - `a8f0ac9`：补齐 14.00 offsets 的 SCENET、LC_GADGETS、LK_WRAPPERS。
+- 保留简体分支定制：动态 PS5 MAC/EUI-64 来源过滤；新单次流程改为对**重发 Solicit 与 Request 都做 `_is_ps5` 过滤**；`_recv_exact` timeout=45；`poc.py` 轮询采用上游更快的 `max(0.001, ...)`；中文 README/海报；OpenWrt payload 同步更新并升版到 1.3.2；更新阻断、RSTRIP、pldmgr 推送、休眠守护等既有修复保持不变。
+- 说明：上游新链接未经本分支 13.60 实机复测；从上游差异看 13.60 原偏移未变，但 2.xx/14.00 相关新增需对应固件验证。
+- 附件：luci-app-ps5blu_1.3.2-r1_all.ipk、PS5_BluPoint_v1.3.2_win_x64.exe、00_all_in_one.png v1.3.2。
+
 ## v1.3.1 — 定向更新阻断改为独立 procd dnsmasq（免疫 CordCloud/OpenClash 覆写 DNS）
 
 - 问题：v1.3.0 的定向实例用 UCI `dhcp.ps5blu_dns` 命名 dnsmasq；CordCloud/OpenClash 启动或重载时会整份覆写 `dhcp` 配置（日志可见“覆写完成/守护程序：重新设置 Dnsmasq 的 DNS 转发选项…”，主 DNS 被改为 `127.0.0.1#7974`），把命名实例的 `server=127.0.0.1#53` 冲掉 → 已越狱 PS5 的 `10.77.0.1:5353` 对 PSN/Google 等普通域名返回 no-address（没网）。
