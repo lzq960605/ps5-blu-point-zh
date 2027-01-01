@@ -1,3 +1,4 @@
 4b7de9026eb98693cfb3d21670e1614b91f80e7829bbf50b6dcaabbef2036415  dist/luci-app-ps5blu_1.0.0-r1_all.ipk
 e9eeb7e5b36d56c9fff52211669a8490dae6dc8907abd20c9855b4da4b1f4db9  luci-app-ps5blu_1.3.4-r1_all.ipk
 0167ad0c4f0f3dc25e107fcb471f981d91403304c47e6d73e681d4c794a14b8e  luci-app-ps5blu_1.3.5-r1_all.ipk
+c32606fabf4db53cfb689ddef30bfaace163736a95c953b66477e47551303c9a  luci-app-ps5blu_1.3.6-r1_all.ipk
