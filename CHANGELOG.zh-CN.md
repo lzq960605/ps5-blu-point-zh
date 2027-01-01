@@ -1,3 +1,10 @@
+## v1.3.6 — 修复越狱成功后 PS5 无网（DNS 重定向落到错误地址）
+
+- 现象：PS5 13.60 越狱成功、`RELAPSE: DONE`、pldmgr 推送 `PUSH_OK`，但 SmartTube 等应用无网/解析失败；`/proc/net/nf_conntrack` 显示 `10.77.0.2 → 10.77.0.1:53` 的 DNS 请求全部 `[UNREPLIED]`、回包 `packets=0`。
+- 根因：`br-lan` 同时存在主地址 `192.168.10.1` 与插件追加地址 `10.77.0.1`；`ps5blu-updateblock.sh` 的 nft 规则 `redirect to :5353` 不写地址时会重定向到接口主地址 `192.168.10.1:5353`，而 `ps5blu-dnsblock` 的 dnsmasq 只监听 `10.77.0.1:5353`，导致 PS5 的 DNS 请求无人响应（其他 192.168.10.x 设备不受影响）。
+- 修复：两条 DNS 规则改为 `dnat ip to $HOST:5353`（显式 `10.77.0.1:5353`），`fw4 check` 通过、`inet ps5dns` 表存在，路由器上测试 DNS 解析正常；已在 13.60 PS5 上验证越狱后可正常上网/打开 SmartTube。
+- 同步更新：版本升至 1.3.6、OpenWrt payload/Windows exe/海报/README；iStore `istoreos-app-hub` PR 分支同步到 1.3.6。
+
 ## v1.3.5 — 回退核心到 02d673f（修复最新链 CE-108262-9 SceShellUI 崩溃回归）
 
 - Issue #31：用户报告 v1.3.0/最新链（b80354b）在固件 11.00 / 12.4 / 13.0 / 13.60 上越狱成功后打开媒体应用再从 Media 切到 Games 会导致 SceShellUI 卡顿/崩溃 CE-108262-9；上游 Gl0ttis 给出 `02d673f` 测试，13.00 实测漏洞成功且回归不再出现。
