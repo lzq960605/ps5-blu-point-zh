@@ -75,13 +75,10 @@ When the PS5 performs "Test Internet Connection" (or boots with networking enabl
 | `offsets.py` | Firmware-specific offsets for libSceNet, libSceLibcInternal, libkernel_sys, and kernel (57 versions) |
 | `rop.py` | ROP chain builder with firmware-aware gadget selection (`set_r8`, `set_args`, `pop_rdx` fallbacks) |
 | `kaslr_leak.py` | KASLR leak payload (route socket trick) |
-| `chains/` | Relapse kernel exploit (AIO multi-wait UAF, sysctl R/W, priv esc, direct elfldr load via JIT ELF parser) |
+| `chains/` | Relapse kernel exploit (AIO multi-wait UAF, sysctl R/W, priv esc, kexp + elfldr) |
 | `tools/verify.py` | Unified offset verification: NID resolution, byte patterns, chain structure, Unicorn emulation |
 | `tools/replay_chain.py` | ROP chain replay in Unicorn with GOT resolution, syscall hooks, and fd tracking |
-| `external/elfldr/` | [elfldr](https://github.com/Gl0ttis/elfldr) ELF loader source (GPL-3.0, submodule — [fork](https://github.com/Gl0ttis/elfldr) of [ps5-payload-dev/elfldr](https://github.com/ps5-payload-dev/elfldr) with IPv6 + SceRemotePlay changes) |
-| `external/elfldr-ps5.elf` | Pre-built elfldr binary, built from the submodule source above |
-| `external/post_esc_nkexp.*` | Post-escalation shellcode (kernel exploit bootstrap) |
-| `external/post_return_repair.*` | Post-return repair shellcode (SceShellCore text segment restore) |
+| `external/` | Third-party payloads: [kexp](https://github.com/ufm42/kexp), [elfldr](https://github.com/ps5-payload-dev/elfldr), post-escalation shellcode |
 
 ## Usage
 
@@ -135,24 +132,9 @@ sudo python3 exploit.py --iface eth0 --firmware 9.00
 
 # Dry run (stop after GOT leak, print library bases)
 sudo python3 exploit.py --iface eth0 --dry-run
-
-# Forever mode — persistent server, jailbreaks any PS5 that connects
-sudo python3 exploit.py --iface eth0 --forever
-
-# Send ELF payloads after jailbreak (via IPv6 link-local)
-sudo python3 exploit.py --iface eth0 --send ftpsrv.elf
-sudo python3 exploit.py --iface eth0 --forever --send ps5-mcp.elf --send ftpsrv.elf
 ```
 
-Then trigger **"Test Internet Connection"** on the PS5. The exploit completes in ~3 seconds from first Solicit.
-
-### Payload Delivery (`--send`)
-
-`--send` sends ELF payloads to the PS5 over IPv6 link-local after a successful jailbreak. It connects to elfldr's listening port (9021) using the same link-local address and interface from the exploit exchange — no IPv4 or manual IP configuration needed. Repeatable: payloads are sent in the order specified. Combine with `--forever` to automatically deliver payloads to every PS5 that connects.
-
-### Forever Mode
-
-`--forever` runs a persistent DHCPv6 server that stays up and jailbreaks any PS5 that sends a Solicit. Each PS5's TCP exploit phase runs in a background thread so the server can handle multiple consoles simultaneously. If a PS5 is already jailbroken (elfldr's port 9021 is open), it's skipped. Press Ctrl+C to stop.
+Then trigger **"Test Internet Connection"** on the PS5. The exploit completes in ~10 seconds from first Solicit.
 
 ### Finding Your Interface (Windows)
 
@@ -179,13 +161,13 @@ The full exploit completes in a single DHCPv6 exchange:
 4. **ROP Overwrite** — Buffer overwrite arms a delayed timer with `LC_PIVOT`, stack pivot into ROP chain
 5. **TCP Pivot** — ROP opens a TCP listener, accepts a connection, reads the next-stage payload
 6. **KASLR Leak** — Route socket trick leaks a kernel return address
-7. **Relapse** — AIO multi-wait mode-0 UAF, sysctl OID corruption, kernel read/write, privilege escalation, direct elfldr load via JIT ELF parser (no kexp intermediate)
+7. **Relapse** — AIO multi-wait mode-0 UAF, sysctl OID corruption, kernel read/write, privilege escalation, kexp + elfldr launch
 
 ## Credits
 
 - Relapse kernel exploit (AIO multi-wait mode-0 UAF) by [ntfargo](https://github.com/ntfargo) and [soniciso1](https://github.com/soniciso1)
-- [wobkot](https://github.com/ufm42/wobkot) jailbreak tools by [ufm42](https://github.com/ufm42)
-- [elfldr](https://github.com/ps5-payload-dev/elfldr) ELF loader by [John Törnblom](https://github.com/john-tornblom) / ps5-payload-dev (GPL-3.0; this repo uses a [fork](https://github.com/Gl0ttis/elfldr) with IPv6 and SceRemotePlay modifications)
+- [wobkot](https://github.com/ufm42/wobkot) jailbreak tools and [kexp](https://github.com/ufm42/kexp) kernel exploit payload by [ufm42](https://github.com/ufm42)
+- [elfldr](https://github.com/ps5-payload-dev/elfldr) ELF loader by ps5-payload-dev
 - [Dr.Yenyen](https://github.com/DrYenyen) for domain knowledge and testing
 - [Singh2996](https://github.com/Singh2996) for 7.61 relapse fixes (firmware-aware buffers, proc_aio_info, post_esc patching, gadget lookups)
 - [15432](https://github.com/15432) for 4.51 relapse fixes (RSI/RDX ordering, CONN_FD relocation, oid_c/walk_counter corrections, derive_N alternate slot, GOT leak retry)
@@ -193,5 +175,3 @@ The full exploit completes in a single DHCPv6 exchange:
 ## License
 
 This project is released for educational and research purposes. Use responsibly.
-
-The bundled `external/elfldr-ps5.elf` binary and its source in `external/elfldr/` are derived from [ps5-payload-dev/elfldr](https://github.com/ps5-payload-dev/elfldr) by John Törnblom, licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html). The complete modified source is available in the submodule and at [Gl0ttis/elfldr](https://github.com/Gl0ttis/elfldr).

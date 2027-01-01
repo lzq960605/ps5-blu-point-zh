@@ -1,3 +1,14 @@
+## v1.3.5 — 回退核心到 02d673f（修复最新链 CE-108262-9 SceShellUI 崩溃回归）
+
+- Issue #31：用户报告 v1.3.0/最新链（b80354b）在固件 11.00 / 12.4 / 13.0 / 13.60 上越狱成功后打开媒体应用再从 Media 切到 Games 会导致 SceShellUI 卡顿/崩溃 CE-108262-9；上游 Gl0ttis 给出 `02d673f` 测试，13.00 实测漏洞成功且回归不再出现。
+- v1.3.5 将核心整体回退到 `02d673f`（Merge PR #19，2026-12-27）：
+  - 恢复 kexp → elfldr 链与 `external/post_esc.bin`、`external/wobkot-kexp.bin`、`external/wobkot-elfldr.elf`；
+  - 保留 v1.3.3 已有的 derive-N 扫描 / bootstrap 修复和 PR #19 的 2.00 GOT leak 修复；
+  - 移除 b80354b 的直载 JIT elfldr、`--send`、`--forever` 等新增（回归范围在 02d673f 与 v1.3.0 之间）。
+- 保留本分支定制：`exploit.py --target-ip` 邻居 MAC→EUI-64 来源过滤（三路合并到 02d673f，0 冲突）；`chains/relapse.py` 的 45s `_recv_exact` 与 `RELAPSE: DONE` 标记；OpenWrt payload 同步回退；Makefile 升到 1.3.5；Windows exe 重建为 v1.3.5。
+- 说明：本分支尚未在 13.60 实机复测 02d673f；v1.3.3（cad94db 链）和 v1.3.5（02d673f 链）均可作回退/测试。
+- 附件：luci-app-ps5blu_1.3.5-r1_all.ipk、PS5_BluPoint_v1.3.5_win_x64.exe。
+
 ## v1.3.4 — 同步上游 b80354b（去 kexp 直载 elfldr / --send / --forever / 来源过滤修复）
 
 - 同步上游 `cad94db` → `b80354b`（2027-01-01 最新）：
