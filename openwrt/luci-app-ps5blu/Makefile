@@ -1,6 +1,6 @@
-﻿include $(TOPDIR)/rules.mk
+include $(TOPDIR)/rules.mk
 PKG_NAME:=luci-app-ps5blu
-PKG_VERSION:=1.3.3
+PKG_VERSION:=1.3.4
 PKG_RELEASE:=1
 PKG_LICENSE:=MIT
 PKG_MAINTAINER:=lzq960605
@@ -11,7 +11,7 @@ define Package/luci-app-ps5blu
   SECTION:=luci
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
-  TITLE:=PS5 Blu-Point 开机自动越狱 (DHCPv6 RCE, FW 8.00-13.60)
+  TITLE:=PS5 Blu-Point 开机自动越狱 (DHCPv6 RCE, FW 2.00-13.60)
   DEPENDS:=+luci-base +python3-light +python3-logging +python3-codecs
   PKGARCH:=all
 endef

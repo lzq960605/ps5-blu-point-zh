@@ -1,11 +1,11 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 PS5 Blu-Point · Windows 一键破解工具（简体中文）
 --------------------------------------------------
 用法（管理员）：python PS5_BluPoint_一键破解.py
   · 自动列出可用网卡，选择与 PS5 同一根网线/同一交换机的那块有线网卡
   · 自动给该网卡临时加 10.77.0.1/24，退出时还原
-  · 启动上游 exploit.py（默认 payload=relapse：kexp + elfldr 越狱链）
+  · 启动上游 exploit.py（默认 payload=relapse：Relapse 通过 JIT 直接加载 elfldr，不再经 kexp）
   · 实时把日志翻成中文显示
 PS5 端：设置 → 网络 → 手动 IP 10.77.0.2 / 网关 10.77.0.1 / DNS 10.77.0.1，然后
          “测试互联网连接”或重启主机即可触发。
@@ -37,7 +37,7 @@ ZH = [
     ("libkernel", "libkernel 基址"), ("ASLR bypass failed", "[失败] ASLR 绕过失败"),
     ("GOT leak failed", "[失败] GOT 泄露失败"), ("KASLR", "KASLR"),
     ("kernel R/W", "内核读写"), ("escalation", "提权"), ("jailbreak", "越狱"),
-    ("relapse", "relapse 内核链"), ("kexp", "kexp"), ("elfldr", "elfldr"),
+    ("relapse", "relapse 内核链"), ("kexp", "kexp(旧)"), ("elfldr", "elfldr"), ("ELF", "ELF"),
     ("Pivot", "栈迁移"), ("payload", "载荷"), ("Done", "完成"), ("SUCCESS", "成功"),
     ("FAILED", "失败"), ("Error", "错误"), ("Traceback", "异常回溯"),
 ]
@@ -93,7 +93,7 @@ class App:
         top = tk.Frame(root, bg="#10151f"); top.pack(fill="x", padx=14, pady=10)
         tk.Label(top, text="PS5 Blu-Point 一键破解", font=("Microsoft YaHei UI", 18, "bold"),
                  fg="#58a6ff", bg="#10151f").grid(row=0, column=0, sticky="w")
-        tk.Label(top, text="PS5 13.60 开机联网自动越狱 · DHCPv6 预认证 RCE → Relapse → kexp + elfldr",
+        tk.Label(top, text="PS5 13.60 开机联网自动越狱 · DHCPv6 预认证 RCE → Relapse → 直载 elfldr",
                  font=("Microsoft YaHei UI", 10), fg="#93a4bf", bg="#10151f").grid(row=1, column=0, sticky="w")
 
         box = tk.LabelFrame(root, text=" 参数（固件自动识别：优先 13.60，失败回退相邻版本） ", fg="#e6edf7",

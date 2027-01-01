@@ -1,3 +1,20 @@
+## v1.3.4 — 同步上游 b80354b（去 kexp 直载 elfldr / --send / --forever / 来源过滤修复）
+
+- 同步上游 `cad94db` → `b80354b`（2027-01-01 最新）：
+  - Relapse 不再经 kexp：`external/post_esc_nkexp.*` 负责提权后 shellcode，内核链在 JIT 共享内存中直接解析并加载 `external/elfldr-ps5.elf`；`external/kexp`、`wobkot-kexp.bin`、`wobkot-elfldr.elf`、`post_esc.*` 已移除；
+  - 新增 `exploit.py --send <ELF>`（越狱成功后经 IPv6 link-local 投递 ELF 到 9021）与 `--forever` 常驻 DHCPv6 服务；
+  - 修复 timer 线程死亡与 elfldr 可靠性（上游 PR #29，10/10 批次验证）、early ucred+OID 恢复、per-FW spray 覆盖、RA 优先级 High、DHCPv6 socket `SO_BINDTODEVICE` 绑定（Linux）、按来源过滤 DHCPv6 Request/重传（PR #28/`93f2d26`）；
+  - 支持固件范围扩展为 2.00–13.60 完整链 + 14.00 用户态 PoC（14.42+ 已修补）；`tools/emu_scenet.c`、`tools/run_emu.py`、`Makefile` 上游已移除；
+  - `pyproject.toml`、`AGENTS.md`、`.gitmodules`（`external/elfldr` 子模块）、`external/flat.ld` 随上游新增。
+- 保留/适配本分支定制：
+  - `exploit.py` 保留可选 `--target-ip`（默认 `10.77.0.2`）：按邻居表 MAC→EUI-64 link-local 过滤 Solicit/重传，非 PS5 来源直接忽略；OpenWrt daemon 与 Windows GUI 的传参不变；
+  - 在 `run_fn` 成功/失败后打印 `RELAPSE: DONE (...)` / `RELAPSE: NOT DONE (...)`，保持 daemon 对成功标记的检测；
+  - `chains/relapse.py` 使用上游已放宽的 45s `_recv_exact` 超时；
+  - OpenWrt `luci-app-ps5blu` payload 同步为上游新核心文件，删除旧 kexp/wobkot 文件；Makefile 升至 1.3.4；
+  - 重新构建 `PS5_BluPoint_v1.3.4_win_x64.exe`（内置新 exploit 全链路）并更新 SHA256SUMS。
+- 说明：上游 `b80354b` 未在本分支 13.60 实机复测；建议保留 v1.3.3 ipk/exe 作回退。
+- 附件：luci-app-ps5blu_1.3.4-r1_all.ipk、PS5_BluPoint_v1.3.4_win_x64.exe。
+
 # 更新日志（简体中文分支）
 
 ## v1.3.3 — 同步上游 cad94db（derive-N 扫描修复 / 来源改用 Solicit 链路本地地址）
